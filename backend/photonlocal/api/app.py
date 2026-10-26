@@ -2,17 +2,19 @@
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from functools import partial
 
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from photonlocal import __version__
-from photonlocal.api import health, jobs
+from photonlocal.api import health, ingest, jobs
 from photonlocal.api.auth import require_token
 from photonlocal.core.db import Database
 from photonlocal.core.jobs import JobManager, selftest_job
-from photonlocal.core.repositories import JobRepository
+from photonlocal.core.repositories import JobRepository, MediaRepository
 from photonlocal.core.settings import Settings
+from photonlocal.sources import takeout
 
 log = logging.getLogger(__name__)
 
@@ -41,9 +43,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         log.warning("%d job(s) de una ejecución anterior marcados como interrumpidos", interrupted)
     app.state.jobs = JobManager(job_repo)
     app.state.jobs.register("selftest", selftest_job)
+    app.state.jobs.register("ingest_takeout", partial(takeout.ingest, media=MediaRepository(app.state.db),
+                                                      staging_root=settings.cache_dir / "staging"))
 
     app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS,
                        allow_methods=["*"], allow_headers=["*"])
     app.include_router(health.router)
     app.include_router(jobs.router)
+    app.include_router(ingest.router)
     return app

@@ -42,4 +42,28 @@ La documentación del proyecto vive en la bóveda Obsidian, fuera de este reposi
 
 ## Desarrollo
 
-Instrucciones de entorno pendientes de las tareas T-006 (Mac) y T-007 (Windows).
+Requisitos: [uv](https://docs.astral.sh/uv/) (instala por su cuenta el Python 3.12 del proyecto), Node LTS y Rust estable.
+
+### Backend
+
+```bash
+cd backend
+uv sync                          # crea .venv con Python 3.12 y las dependencias
+uv run pytest                    # tests
+uv run python -m photonlocal serve
+```
+
+`serve` escucha solo en `127.0.0.1`, en un puerto libre, y escribe en stdout una línea JSON con el puerto (y el token, si no se pasó por entorno):
+
+```json
+{"event": "ready", "host": "127.0.0.1", "port": 54321, "token": "…"}
+```
+
+Todas las rutas piden ese token: cabecera `Authorization: Bearer <token>` o `?token=` (para SSE).
+
+| Variable | Uso | Por defecto |
+| :--- | :--- | :--- |
+| `PHOTONLOCAL_TOKEN` | Token de la sesión (lo genera la app Tauri) | Aleatorio en cada arranque |
+| `PHOTONLOCAL_PORT` | Puerto | `0` (libre) |
+| `PHOTONLOCAL_DATA_DIR` | Base de datos y logs | `~/Library/Application Support/PhotonLocal` (macOS) · `%LOCALAPPDATA%\PhotonLocal` (Windows) |
+| `PHOTONLOCAL_LOG_LEVEL` | Nivel de log | `INFO` |

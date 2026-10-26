@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from photonlocal.api.app import create_app
+from photonlocal.core.secret_store import MemoryStore
 from photonlocal.core.settings import Settings
 
 TOKEN = "token-de-prueba"
@@ -13,5 +14,11 @@ def settings(tmp_path) -> Settings:
 
 
 @pytest.fixture
-def client(settings) -> TestClient:
-    return TestClient(create_app(settings))
+def secrets() -> MemoryStore:
+    """Los tests nunca tocan el Llavero ni el Administrador de credenciales reales."""
+    return MemoryStore()
+
+
+@pytest.fixture
+def client(settings, secrets) -> TestClient:
+    return TestClient(create_app(settings, secrets))

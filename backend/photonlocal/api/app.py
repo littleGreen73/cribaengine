@@ -15,7 +15,8 @@ from photonlocal.core.jobs import JobManager, selftest_job
 from photonlocal.core.repositories import JobRepository, MediaRepository, SettingsRepository
 from photonlocal.core.secret_store import KeyringStore, SecretStore
 from photonlocal.core.settings import Settings
-from photonlocal.sources import takeout
+from photonlocal.sources import drive, takeout
+from photonlocal.sources.drive import DriveClient
 from photonlocal.sources.google_auth import GoogleAuth
 
 log = logging.getLogger(__name__)
@@ -49,6 +50,9 @@ def create_app(settings: Settings | None = None, secrets: SecretStore | None = N
     app.state.jobs.register("ingest_takeout", partial(takeout.ingest, media=MediaRepository(app.state.db),
                                                       staging_root=settings.cache_dir / "staging"))
     app.state.jobs.register("google_connect", partial(_google_connect, google=app.state.google))
+    app.state.drive_client = lambda: DriveClient(app.state.google.session())
+    app.state.jobs.register("ingest_drive", partial(drive.ingest, media=MediaRepository(app.state.db),
+                                                    client_factory=lambda: app.state.drive_client()))
 
     app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS,
                        allow_methods=["*"], allow_headers=["*"])

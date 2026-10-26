@@ -38,17 +38,24 @@ class MediaRepository:
     def __init__(self, db: Database):
         self.db = db
 
+    _UPSERT = (f"INSERT INTO media_item ({', '.join(MEDIA_COLUMNS)}) "
+               f"VALUES ({', '.join(f':{c}' for c in MEDIA_COLUMNS)}) "
+               f"ON CONFLICT (source, source_ref) DO UPDATE SET "
+               f"{', '.join(f'{c} = excluded.{c}' for c in MEDIA_REFRESHABLE)}")
+
     def upsert(self, item: MediaItem) -> MediaItem:
         """Inserta el elemento o, si ya existe el mismo (source, source_ref), refresca sus metadatos."""
-        cols = ", ".join(MEDIA_COLUMNS)
-        params = ", ".join(f":{c}" for c in MEDIA_COLUMNS)
-        updates = ", ".join(f"{c} = excluded.{c}" for c in MEDIA_REFRESHABLE)
         with self.db.connect() as conn:
-            row = conn.execute(
-                f"INSERT INTO media_item ({cols}) VALUES ({params}) "
-                f"ON CONFLICT (source, source_ref) DO UPDATE SET {updates} RETURNING *",
-                _media_values(item)).fetchone()
+            row = conn.execute(self._UPSERT + " RETURNING *", _media_values(item)).fetchone()
         return _media_from_row(row)
+
+    def upsert_many(self, items: Iterable[MediaItem]) -> int:
+        """Como ``upsert`` para muchos a la vez, en una sola transacción (las ingestas grandes)."""
+        rows = [_media_values(i) for i in items]
+        if rows:
+            with self.db.connect() as conn:
+                conn.executemany(self._UPSERT, rows)
+        return len(rows)
 
     def get(self, item_id: str) -> MediaItem | None:
         with self.db.connect() as conn:

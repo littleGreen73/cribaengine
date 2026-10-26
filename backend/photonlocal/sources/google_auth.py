@@ -139,6 +139,10 @@ class GoogleAuth:
             self._save_token(creds)
         return creds
 
+    def session(self) -> AuthorizedSession:
+        """Sesión HTTP autorizada para llamar a las APIs de Google (renueva el token sola)."""
+        return AuthorizedSession(self.credentials())
+
     def _save_token(self, creds: Credentials) -> None:
         # google-auth usa expiry sin zona horaria, en UTC
         self.secrets.set(TOKEN_KEY, json.dumps({

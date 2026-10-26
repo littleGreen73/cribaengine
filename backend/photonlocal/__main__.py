@@ -5,6 +5,8 @@
 ``python -m photonlocal google connect``          abre el navegador para conectar la cuenta
 ``python -m photonlocal google status``           muestra la cuenta conectada
 ``python -m photonlocal google disconnect``       revoca y borra la conexión
+``python -m photonlocal google quota``            espacio usado en la cuenta (solo lectura)
+``python -m photonlocal google folders [id]``     carpetas de Mi unidad o de una carpeta (solo lectura)
 """
 import argparse
 import sys
@@ -35,6 +37,8 @@ def main() -> int:
     google.add_parser("connect", help="Conecta la cuenta (abre el navegador)")
     google.add_parser("status", help="Muestra la cuenta conectada")
     google.add_parser("disconnect", help="Revoca y borra la conexión")
+    google.add_parser("quota", help="Espacio usado en la cuenta de Google")
+    google.add_parser("folders", help="Carpetas de Drive").add_argument("parent", nargs="?", default="root")
     args = parser.parse_args()
 
     if args.command == "serve":
@@ -55,6 +59,20 @@ def main() -> int:
         elif args.action == "disconnect":
             auth.disconnect()
             print("Cuenta de Google desconectada.")
+        elif args.action in ("quota", "folders"):
+            from photonlocal.sources.drive import DriveClient
+            client = DriveClient(auth.session())
+            if args.action == "quota":
+                q = client.quota()
+                gb = lambda n: f"{n / 1024 ** 3:.2f} GB"  # noqa: E731
+                print(f"Usado: {gb(q.usage)} de {gb(q.limit) if q.limit else 'sin límite'} · "
+                      f"en Drive: {gb(q.usage_in_drive)} · en la papelera: {gb(q.usage_in_trash)}")
+            else:
+                folders = client.folders(args.parent)
+                print(f"{len(folders)} carpetas en {args.parent}:")
+                for f in folders:
+                    print(f"  {f.name}  ({f.id})")
+            return 0
         status = auth.status()
         if args.action == "status":
             if status.connected:

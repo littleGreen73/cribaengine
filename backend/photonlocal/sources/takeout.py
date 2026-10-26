@@ -4,9 +4,9 @@
   fichero a fichero y por bloques, sin cargar nada entero en memoria.
 * **Carpeta:** no se copia nada; los elementos apuntan a los ficheros originales.
 
-Los ``.json`` se dejan junto a cada foto, con la misma estructura de carpetas, para que el parser
-de metadatos (T-105) los encuentre. Cada fichero se registra como ``MediaItem`` con
-``source = takeout``; volver a ingerir el mismo Takeout no duplica elementos.
+Los ``.json`` se dejan junto a cada foto, con la misma estructura de carpetas; al terminar de
+extraer se lee de ellos la fecha real de cada foto (``takeout_metadata``, T-105). Cada fichero se
+registra como ``MediaItem`` con ``source = takeout``; volver a ingerir el mismo Takeout no duplica.
 """
 from __future__ import annotations
 
@@ -20,6 +20,7 @@ from typing import Any
 from photonlocal.core.jobs import JobContext
 from photonlocal.core.models import Kind, MediaItem, Source
 from photonlocal.core.repositories import MediaRepository
+from photonlocal.sources.takeout_metadata import DateSource, resolve_taken_at
 
 log = logging.getLogger(__name__)
 
@@ -31,6 +32,7 @@ JUNK_NAMES = {".ds_store", "thumbs.db", "desktop.ini"}
 
 CHUNK = 1024 * 1024        # 1 MiB por lectura
 DISK_MARGIN = 512 * 1024 * 1024  # deja al menos 512 MiB libres tras extraer
+EXTRACT_SHARE = 0.95  # parte de la barra de progreso para extraer; el resto, para leer fechas
 
 
 def classify(name: str) -> Kind | None:
@@ -153,7 +155,9 @@ def ingest(ctx: JobContext, params: dict[str, Any], *, media: MediaRepository,
     # Cada ZIP se extrae en su propia subcarpeta (0, 1, 2…): los Takeout partidos repiten carpetas.
     zip_index = {p: i for i, p in enumerate(p for p in paths if not p.is_dir())}
     counts = {"photos": 0, "videos": 0, "sidecars": 0}
+    pending: list[MediaItem] = []
 
+    # 1) Extraer. Las fechas se leen después: un .json puede venir en el ZIP detrás de su foto.
     open_zips: dict[Path, zipfile.ZipFile] = {}
     try:
         for entry in result.entries:
@@ -170,19 +174,35 @@ def ingest(ctx: JobContext, params: dict[str, Any], *, media: MediaRepository,
             if entry.kind is None:
                 counts["sidecars"] += 1
             else:
-                media.upsert(MediaItem(source=Source.TAKEOUT, source_ref=entry.source_ref,
-                                       filename=PurePosixPath(entry.inner).name, kind=entry.kind,
-                                       size_bytes=entry.size, local_path=str(local), job_id=ctx.job_id))
+                pending.append(MediaItem(source=Source.TAKEOUT, source_ref=entry.source_ref,
+                                         filename=PurePosixPath(entry.inner).name, kind=entry.kind,
+                                         size_bytes=entry.size, local_path=str(local), job_id=ctx.job_id))
                 counts["photos" if entry.kind is Kind.PHOTO else "videos"] += 1
-            ctx.report(progress=done_bytes / total_bytes,
-                       message=f"{counts['photos'] + counts['videos']} de {len(result.media)} elementos")
+            ctx.report(progress=EXTRACT_SHARE * done_bytes / total_bytes,
+                       message=f"Extrayendo: {len(pending)} de {len(result.media)} elementos")
     finally:
         for zf in open_zips.values():
             zf.close()
 
-    log.info("Takeout ingerido: %s (%d ignorados)", counts, len(result.skipped))
+    # 2) Fechas desde los .json (T-105) y alta en la base de datos.
+    dates = {s.value: 0 for s in DateSource} | {"undated": 0}
+    listings: dict[Path, list[str]] = {}
+    for i, item in enumerate(pending, start=1):
+        ctx.check_cancelled()
+        local = Path(item.local_path)
+        if local.parent not in listings:
+            listings[local.parent] = [p.name for p in local.parent.iterdir() if p.is_file()]
+        taken_at, source = resolve_taken_at(local, listings[local.parent])
+        item.taken_at = taken_at.isoformat() if taken_at else None
+        dates[source.value if source else "undated"] += 1
+        media.upsert(item)
+        if i % 50 == 0 or i == len(pending):
+            ctx.report(progress=EXTRACT_SHARE + (1 - EXTRACT_SHARE) * i / len(pending),
+                       message=f"Leyendo fechas: {i} de {len(pending)}")
+
+    log.info("Takeout ingerido: %s, fechas %s (%d ignorados)", counts, dates, len(result.skipped))
     return {**counts, "items": counts["photos"] + counts["videos"], "skipped": len(result.skipped),
-            "bytes": sum(e.size for e in result.media),
+            "bytes": sum(e.size for e in result.media), "dates": dates,
             "staging_dir": str(staging) if result.bytes_to_extract else None}
 
 
@@ -196,6 +216,6 @@ def _extract(ctx: JobContext, zf: zipfile.ZipFile, entry: TakeoutEntry, dst: Pat
             out.write(chunk)
             done_bytes += len(chunk)
             if entry.size > 8 * CHUNK:  # progreso dentro de los ficheros grandes (vídeos)
-                ctx.report(progress=done_bytes / total_bytes)
+                ctx.report(progress=EXTRACT_SHARE * done_bytes / total_bytes)
     tmp.replace(dst)
     return done_bytes

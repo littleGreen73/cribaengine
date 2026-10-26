@@ -44,6 +44,16 @@ def test_upsert_refresca_metadatos_sin_cambiar_id_ni_estado(media):
     assert media.count() == 1
 
 
+def test_upsert_many_en_una_transaccion(media):
+    first = media.upsert(photo("P0", size_bytes=1))
+    media.update_state([first.id], ItemState.APPROVED)
+    assert media.upsert_many([photo(f"P{i}", size_bytes=2) for i in range(1000)]) == 1000
+    assert media.count() == 1000
+    again = media.get(first.id)
+    assert again.size_bytes == 2 and again.state is ItemState.APPROVED  # refresca sin perder el estado
+    assert media.upsert_many([]) == 0
+
+
 def test_mismo_ref_en_otro_origen_es_otro_elemento(media):
     media.upsert(photo("IMG_1"))
     media.upsert(MediaItem(source=Source.DRIVE, source_ref="IMG_1", filename="IMG_1.jpg", kind=Kind.PHOTO))

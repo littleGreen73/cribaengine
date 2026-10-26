@@ -13,6 +13,18 @@ class TakeoutRequest(BaseModel):
     paths: list[str] = Field(min_length=1, description="ZIP de Takeout (uno o varios) o carpetas ya descomprimidas")
 
 
+class DriveRequest(BaseModel):
+    folder_ids: list[str] = Field(default_factory=lambda: ["root"], description='Carpetas de Drive; "root" = Mi unidad')
+    recursive: bool = True
+
+
+@router.post("/drive", status_code=status.HTTP_202_ACCEPTED)
+def ingest_drive(body: DriveRequest, request: Request) -> Job:
+    if not request.app.state.google.status().connected:
+        raise HTTPException(status.HTTP_409_CONFLICT, "No hay ninguna cuenta de Google conectada")
+    return request.app.state.jobs.submit("ingest_drive", body.model_dump())
+
+
 @router.post("/takeout", status_code=status.HTTP_202_ACCEPTED)
 def ingest_takeout(body: TakeoutRequest, request: Request) -> Job:
     missing = [p for p in body.paths if not Path(p).exists()]

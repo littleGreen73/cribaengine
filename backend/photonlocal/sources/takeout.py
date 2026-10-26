@@ -33,6 +33,7 @@ JUNK_NAMES = {".ds_store", "thumbs.db", "desktop.ini"}
 CHUNK = 1024 * 1024        # 1 MiB por lectura
 DISK_MARGIN = 512 * 1024 * 1024  # deja al menos 512 MiB libres tras extraer
 EXTRACT_SHARE = 0.95  # parte de la barra de progreso para extraer; el resto, para leer fechas
+BATCH = 500  # elementos guardados por transacción
 
 
 def classify(name: str) -> Kind | None:
@@ -195,8 +196,8 @@ def ingest(ctx: JobContext, params: dict[str, Any], *, media: MediaRepository,
         taken_at, source = resolve_taken_at(local, listings[local.parent])
         item.taken_at = taken_at.isoformat() if taken_at else None
         dates[source.value if source else "undated"] += 1
-        media.upsert(item)
-        if i % 50 == 0 or i == len(pending):
+        if i % BATCH == 0 or i == len(pending):
+            media.upsert_many(pending[i - (i % BATCH or BATCH):i])
             ctx.report(progress=EXTRACT_SHARE + (1 - EXTRACT_SHARE) * i / len(pending),
                        message=f"Leyendo fechas: {i} de {len(pending)}")
 

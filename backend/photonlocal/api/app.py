@@ -8,13 +8,15 @@ from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from photonlocal import __version__
-from photonlocal.api import health, ingest, jobs
+from photonlocal.api import google, health, ingest, jobs
 from photonlocal.api.auth import require_token
 from photonlocal.core.db import Database
 from photonlocal.core.jobs import JobManager, selftest_job
-from photonlocal.core.repositories import JobRepository, MediaRepository
+from photonlocal.core.repositories import JobRepository, MediaRepository, SettingsRepository
+from photonlocal.core.secret_store import KeyringStore, SecretStore
 from photonlocal.core.settings import Settings
 from photonlocal.sources import takeout
+from photonlocal.sources.google_auth import GoogleAuth
 
 log = logging.getLogger(__name__)
 
@@ -28,7 +30,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.jobs.shutdown()
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, secrets: SecretStore | None = None) -> FastAPI:
     settings = settings or Settings()
     app = FastAPI(title="PhotonLocal backend", version=__version__, lifespan=lifespan,
                   dependencies=[Depends(require_token)],
@@ -36,6 +38,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.db = Database(settings.db_path)
     app.state.db.migrate()
+    app.state.google = GoogleAuth(secrets or KeyringStore(), SettingsRepository(app.state.db))
 
     job_repo = JobRepository(app.state.db)
     interrupted = job_repo.mark_interrupted()
@@ -45,10 +48,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.jobs.register("selftest", selftest_job)
     app.state.jobs.register("ingest_takeout", partial(takeout.ingest, media=MediaRepository(app.state.db),
                                                       staging_root=settings.cache_dir / "staging"))
+    app.state.jobs.register("google_connect", partial(_google_connect, google=app.state.google))
 
     app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS,
                        allow_methods=["*"], allow_headers=["*"])
     app.include_router(health.router)
     app.include_router(jobs.router)
     app.include_router(ingest.router)
+    app.include_router(google.router)
     return app
+
+
+def _google_connect(ctx, params, *, google: GoogleAuth) -> dict:
+    ctx.report(progress=0, message="Esperando la autorización en el navegador…")
+    status = google.connect()
+    return {"email": status.email, "name": status.name}

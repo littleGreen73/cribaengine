@@ -1,0 +1,59 @@
+# --- macOS / Windows ---
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+
+# --- Editores ---
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+
+# --- Python (backend) ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+backend/build/
+backend/dist/
+
+# --- Node / Tauri (app) ---
+node_modules/
+app/dist/
+app/src-tauri/target/
+app/src-tauri/gen/
+app/src-tauri/binaries/
+
+# --- Secretos (RNF-05: van al Llavero, nunca al repo) ---
+.env
+.env.*
+!.env.example
+client_secret*.json
+credentials*.json
+token*.json
+
+# --- Datos locales de PhotonLocal ---
+*.db
+*.db-journal
+*.sqlite
+staging/
+cache/
+
+# --- Fotos reales: el dataset de prueba (T-113) se añadirá a mano con git add -f ---
+*.heic
+*.HEIC
+*.jpg
+*.JPG
+*.jpeg
+*.png
+*.mov
+*.MOV
+*.mp4
+*.zip

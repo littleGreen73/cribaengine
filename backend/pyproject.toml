@@ -1,0 +1,10 @@
+[project]
+name = "photonlocal"
+version = "0.1.0"
+description = "Backend local de PhotonLocal: ingesta Google, motor de análisis y puente con Apple Fotos"
+requires-python = ">=3.12"
+dependencies = []
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

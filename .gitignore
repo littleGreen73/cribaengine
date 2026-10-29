@@ -21,30 +21,29 @@ venv/
 .coverage
 htmlcov/
 *.egg-info/
-backend/build/
-backend/dist/
+build/
+dist/
 
-# --- Node / Tauri (app) ---
-node_modules/
-app/dist/
-app/src-tauri/target/
-app/src-tauri/gen/
-app/src-tauri/binaries/
-
-# --- Secretos (RNF-05: van al Llavero, nunca al repo) ---
+# --- Secretos (principio VIII: van al almacén seguro, nunca al repo) ---
 .env
 .env.*
 !.env.example
+config.yaml
+!config.example.yaml
 client_secret*.json
 credentials*.json
 token*.json
+*.key
 
-# --- Datos locales de PhotonLocal ---
+# --- Datos locales del motor ---
 *.db
 *.db-journal
 *.sqlite
-staging/
+data/
 cache/
+models/
+logs/
+staging/
 
 # --- Fotos reales: el dataset de prueba (T-113) se añadirá a mano con git add -f ---
 *.heic

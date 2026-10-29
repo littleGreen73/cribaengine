@@ -1,0 +1,56 @@
+"""Arranque del servidor local.
+
+Abre el socket en ``127.0.0.1`` (puerto libre si ``port=0``) y, antes de servir, escribe en stdout
+una línea JSON que lee la app Tauri (T-120):
+
+    {"event": "ready", "host": "127.0.0.1", "port": 54321, "token": "..."}
+
+El token solo se incluye si lo generó el backend; si lo pasó Tauri por ``CRIBA_TOKEN``,
+ya lo conoce y no se repite.
+"""
+import json
+import os
+import socket
+import sys
+
+import uvicorn
+
+from cribaengine.api.app import create_app
+from cribaengine.core.logging import setup_logging
+from cribaengine.core.settings import Settings
+
+
+def bind_socket(host: str, port: int) -> socket.socket:
+    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    sock.bind((host, port))
+    sock.listen(128)
+    sock.set_inheritable(True)
+    return sock
+
+
+def ready_message(settings: Settings, port: int, token_from_env: bool) -> str:
+    msg = {"event": "ready", "host": settings.host, "port": port}
+    if not token_from_env:
+        msg["token"] = settings.token
+    return json.dumps(msg)
+
+
+def serve(settings: Settings | None = None) -> None:
+    token_from_env = "CRIBA_TOKEN" in os.environ
+    settings = settings or Settings()
+    log = setup_logging(settings)
+    sock = bind_socket(settings.host, settings.port)
+    port = sock.getsockname()[1]
+
+    print(ready_message(settings, port, token_from_env), flush=True)
+    log.info("Backend escuchando en http://%s:%d", settings.host, port)
+
+    config = uvicorn.Config(create_app(settings), log_config=None, log_level=settings.log_level.lower())
+    try:
+        uvicorn.Server(config).run(sockets=[sock])
+    finally:
+        sock.close()
+
+
+if __name__ == "__main__":
+    sys.exit(serve())

@@ -1,69 +1,47 @@
-# PhotonLocal
+# CribaEngine
 
-App de escritorio para macOS (Apple Silicon) que **limpia la fototeca de Apple Fotos/iCloud** (duplicados, similares, borrosas, vídeos pesados) y **migra fotos desde Google** (Google Drive en vivo y Google Fotos por Takeout) a Apple Fotos, analizándolas antes. Todo se procesa en local; la IA opcional corre en Ollama.
+Motor **local-first** de la familia **Criba**: un paquete Python con una API local que indexa, busca, detecta duplicados, gestiona la cuarentena y habla con las fuentes (Google Drive, Takeout, Apple Fotos, carpetas). La app (una PWA con las ediciones CribaLocal y CribaPro) vive en el repo [`criba`](https://github.com/littleGreen73/criba) y depende de este paquete en una versión fija.
 
-> **Estado:** Fase 0 · Cimientos. Todavía no hay código funcional.
+> **Estado:** pre-0.1. El código viene del backend de PhotonLocal (tareas T-101…T-107), que pasó a ser CribaLocal el 29/10/2026. La fase 0 de Criba (`GET /capacidades`, API `/api/v1` en español, proceso de indexado aparte, extras `fotos` y `documentos`, CI y `v0.0.1`) está pendiente.
 
-## Estructura
+## Qué hay ya
 
-```text
-PhotonLocal/
-├── app/                        # Tauri v2 + React + TypeScript + Tailwind (interfaz HIG)
-│   ├── src/                    # components/, screens/, api/ (cliente HTTP + SSE), styles/
-│   └── src-tauri/              # Ventana nativa, sidecar del backend, permisos de macOS
-└── backend/                    # Python 3.12 + FastAPI (sidecar en 127.0.0.1)
-    ├── photonlocal/
-    │   ├── api/                # Rutas FastAPI
-    │   ├── core/               # Base de datos SQLite, jobs, ajustes, modelos
-    │   ├── sources/            # Google Takeout y Google Drive
-    │   ├── engine/             # SHA-256, pHash, nitidez, agrupación, selección
-    │   ├── photos/             # Puente con Apple Fotos (real en macOS + simulado)
-    │   └── ai/                 # Ollama, etiquetado, chat, Apple Vision
-    └── tests/                  # fixtures/ = dataset de prueba
-```
-
-## Documentación
-
-La documentación del proyecto vive en la bóveda Obsidian, fuera de este repositorio: `PROYECTOS/bovedas Conocimiento/PhotonLocal-vault/`.
-
-| Documento | Contenido |
+| Módulo | Qué hace |
 | :--- | :--- |
-| `00_STATUS_CLIENTE.md` | Fases, horas, deadlines y riesgos |
-| `02_Requisitos_y_Consultoria/REQ-01-PhotonLocal-Requisitos.md` | Requisitos funcionales y criterios de aceptación |
-| `03_Arquitectura_y_Codigo/TEC-01-PhotonLocal-Planificacion.md` | Arquitectura, decisiones (ADR) y tareas T-xxx |
-| `03_Arquitectura_y_Codigo/BITACORA.md` | Backlog y registro de cambios |
-
-## Convenciones
-
-* **Ramas:** `feat/T-xxx-slug` (una por tarea de TEC-01).
-* **Commits:** `feat(T-xxx): …`, `fix(T-xxx): …`, `docs: …`, `chore: …`.
-* **Finales de línea:** LF en el repositorio (`.gitattributes`); se trabaja desde Windows y desde el Mac.
-* **Secretos:** nunca en el repo. Las credenciales de Google van al Llavero de macOS.
+| `cribaengine/api/` | FastAPI con un token por sesión en todas las rutas, `/health`, trabajos con progreso SSE, Google y la ingesta |
+| `cribaengine/core/` | Ajustes (`CRIBA_*`), logs, SQLite con migraciones, modelos, repositorios, trabajos en segundo plano y almacén de secretos (`keyring`) |
+| `cribaengine/sources/` | Takeout (ZIP o carpeta, con las fechas de los `.json`), Google Drive sin descargas (MD5, paginación, reintentos) y OAuth de Google |
 
 ## Desarrollo
 
-Requisitos: [uv](https://docs.astral.sh/uv/) (instala por su cuenta el Python 3.12 del proyecto), Node LTS y Rust estable.
-
-### Backend
+Requisito: [uv](https://docs.astral.sh/uv/). Instala por su cuenta el Python 3.11 del proyecto.
 
 ```bash
-cd backend
-uv sync                          # crea .venv con Python 3.12 y las dependencias
-uv run pytest                    # tests
-uv run python -m photonlocal serve
+uv sync                              # .venv con Python 3.11 y las dependencias
+uv run pytest                        # tests
+uv run python -m cribaengine serve   # servidor local en 127.0.0.1, puerto libre
+uv run python -m cribaengine google status
 ```
 
-`serve` escucha solo en `127.0.0.1`, en un puerto libre, y escribe en stdout una línea JSON con el puerto (y el token, si no se pasó por entorno):
-
-```json
-{"event": "ready", "host": "127.0.0.1", "port": 54321, "token": "…"}
-```
-
-Todas las rutas piden ese token: cabecera `Authorization: Bearer <token>` o `?token=` (para SSE).
+`serve` escribe en stdout una línea JSON con el puerto (y el token, si no se pasó por entorno). Todas las rutas piden ese token: cabecera `Authorization: Bearer <token>`, o `?token=` para SSE.
 
 | Variable | Uso | Por defecto |
 | :--- | :--- | :--- |
-| `PHOTONLOCAL_TOKEN` | Token de la sesión (lo genera la app Tauri) | Aleatorio en cada arranque |
-| `PHOTONLOCAL_PORT` | Puerto | `0` (libre) |
-| `PHOTONLOCAL_DATA_DIR` | Base de datos y logs | `~/Library/Application Support/PhotonLocal` (macOS) · `%LOCALAPPDATA%\PhotonLocal` (Windows) |
-| `PHOTONLOCAL_LOG_LEVEL` | Nivel de log | `INFO` |
+| `CRIBA_TOKEN` | Token de la sesión | Aleatorio en cada arranque |
+| `CRIBA_PORT` | Puerto | `0` (libre) |
+| `CRIBA_DATA_DIR` | Base de datos y logs | `~/Library/Application Support/Criba` (macOS) · `%LOCALAPPDATA%\Criba` (Windows) |
+| `CRIBA_LOG_LEVEL` | Nivel de log | `INFO` |
+
+Las credenciales de Google van al almacén seguro del sistema con el servicio `Criba`. Las que se guardaron como `PhotonLocal` se pasan solas al nombre nuevo la primera vez que se leen.
+
+## Documentación
+
+Vive en la bóveda Obsidian, fuera de este repo: `PROYECTOS/bovedas Conocimiento/Criba-vault/`. Allí están la propuesta (`PROP-02-Criba-Propuesta`), los principios, las decisiones (`DEC-02`), la BITÁCORA y el wiki.
+
+## Convenciones
+
+* **Ramas:** `feat/T-xxx-slug`, `fix/…`, `chore/…`.
+* **Commits:** `tipo(T-xxx): …` y `Closes #N`.
+* **Versiones:** semver con etiqueta `vX.Y.Z` y CHANGELOG.
+* **Finales de línea:** LF (`.gitattributes`).
+* **Secretos:** nunca en el repo.

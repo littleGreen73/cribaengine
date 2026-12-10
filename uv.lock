@@ -328,6 +328,7 @@ dependencies = [
     { name = "google-auth-oauthlib" },
     { name = "keyring" },
     { name = "pydantic-settings" },
+    { name = "pyyaml" },
     { name = "requests" },
     { name = "uvicorn", extra = ["standard"] },
 ]
@@ -345,6 +346,7 @@ requires-dist = [
     { name = "google-auth-oauthlib", specifier = ">=1.5.0" },
     { name = "keyring", specifier = ">=25.7.0" },
     { name = "pydantic-settings", specifier = ">=2.16.1" },
+    { name = "pyyaml", specifier = ">=6.0" },
     { name = "requests", specifier = ">=2.34.2" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.54.0" },
 ]

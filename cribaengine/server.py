@@ -37,8 +37,11 @@ def ready_message(settings: Settings, port: int, token_from_env: bool) -> str:
 
 def serve(settings: Settings | None = None) -> None:
     token_from_env = "CRIBA_TOKEN" in os.environ
-    settings = settings or Settings()
+    settings = settings or Settings.cargar()
     log = setup_logging(settings)
+    settings.registrar_avisos(log)
+    log.info("Perfil %s · módulos pedidos: %s", settings.perfil,
+             ", ".join(k for k, v in settings.modulos.model_dump().items() if v) or "ninguno")
     sock = bind_socket(settings.host, settings.port)
     port = sock.getsockname()[1]
 

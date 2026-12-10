@@ -90,7 +90,9 @@ def test_migrar_de_la_version_1_no_pierde_filas(tmp_path):
     db = Database(ruta)
     assert db.migrate() == len(MIGRATIONS)
     with db.connect() as c:
-        cuenta = lambda t: c.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
+        def cuenta(tabla):
+            return c.execute(f"SELECT COUNT(*) FROM {tabla}").fetchone()[0]
+
         assert (cuenta("trabajos"), cuenta("items"), cuenta("grupos"), cuenta("grupo_miembros"),
                 cuenta("ajustes"), cuenta("etiquetas")) == (1, 2, 1, 2, 1, 1)
         # Las claves foráneas apuntan ya a las tablas nuevas

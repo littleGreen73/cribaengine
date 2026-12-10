@@ -33,7 +33,7 @@ def test_por_defecto_solo_fotos(settings):
 
 def test_pedido_sin_extra_figura_no_instalado(settings):
     s = settings.model_copy(update={"modulos": Modulos(fotos=True, documentos=True)})
-    estados = por_nombre(estado_modulos(s, lambda libs: "pypdfium2" not in libs))
+    estados = por_nombre(estado_modulos(s, lambda libs: "pypdfium2" not in libs, edicion="pro"))
     assert estados["fotos"].activo
     doc = estados["documentos"]
     assert doc.pedido and not doc.instalado and not doc.activo
@@ -42,7 +42,7 @@ def test_pedido_sin_extra_figura_no_instalado(settings):
 
 def test_consolidacion_usa_el_extra_documentos(settings):
     s = settings.model_copy(update={"modulos": Modulos(consolidacion=True)})
-    cons = por_nombre(estado_modulos(s, nada_instalado))["consolidacion"]
+    cons = por_nombre(estado_modulos(s, nada_instalado, edicion="pro"))["consolidacion"]
     assert "cribaengine[documentos]" in cons.motivo
 
 
@@ -67,6 +67,7 @@ def test_modulo_inactivo_no_expone_rutas(tmp_path, monkeypatch, secrets):
         assert c.get("/api/v1/prueba-documentos", headers=cabecera).status_code == 404
         assert "documentos" not in c.app.state.modulos_activos
 
-    con = sin.model_copy(update={"modulos": Modulos(documentos=True), "data_dir": tmp_path / "b"})
+    con = sin.model_copy(update={"modulos": Modulos(documentos=True), "data_dir": tmp_path / "b",
+                                 "perfil": "pro", "licencia": "desarrollo-pro", "modo_desarrollo": True})
     with TestClient(app_mod.create_app(con, secrets)) as c:
         assert c.get("/api/v1/prueba-documentos", headers=cabecera).json() == {"ok": True}

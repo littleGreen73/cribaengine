@@ -1,0 +1,65 @@
+/* Tema Rumbo Norte: kit de marca Rumbo Norte (artefacto "Rumbo Norte", tokens.json), claro y oscuro.
+   Esquinas rectas, sin sombras decorativas, Bricolage Grotesque en titulares y Atkinson Hyperlegible Next en el texto. */
+:root{--papel:#FAF7F1;--papel-alto:#FFFDF8;--linea:#E3DCCF;--tinta:#131A2A;--tinta-suave:#5A6172;
+--norte:#1D3461;--norte-texto:#1D3461;--norte-suave:#DCE4F2;--sobre-norte:#FAF7F1;--indigo-texto:#3A3D8F;--pavonado:#22394B;
+--grana:#A6122B;--grana-texto:#A6122B;--grana-suave:#F6DDE0;--oro:#E0A82E;--oro-suave:#FBEFCF;--albero:#E8BC72;--salvia-texto:#2F6355;
+--anillo-foco:0 0 0 2px #FAF7F1,0 0 0 4px #A6122B;
+--display:"Bricolage Grotesque","Arial Black",system-ui,sans-serif;
+--font:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",Verdana,system-ui,sans-serif;
+--mono:ui-monospace,SFMono-Regular,"Cascadia Mono",Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--papel:#0F1726;--papel-alto:#172238;--linea:#2A3650;--tinta:#F3EEE4;--tinta-suave:#A9B2C4;
+--norte:#3B5C99;--norte-texto:#8FAEE0;--norte-suave:#1C2B4A;--indigo-texto:#9EA1E6;--pavonado:#4A6478;
+--grana-texto:#F07A8B;--grana-suave:#3A1520;--oro-suave:#3A2E12;--salvia-texto:#7FC2AD;
+--anillo-foco:0 0 0 2px #0F1726,0 0 0 4px #F07A8B}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--papel);color:var(--tinta);font:17px/26px var(--font)}
+a{color:var(--grana-texto);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:none;box-shadow:var(--anillo-foco)}
+.wrap{max-width:980px;margin:0 auto;padding:0 24px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--papel-alto);padding:8px 12px;z-index:9}
+/* Cabecera: banda norte */
+.top{position:sticky;top:0;z-index:5;background:var(--norte);color:var(--sobre-norte)}
+.top-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+.brand{font:800 20px/1 var(--display);letter-spacing:-.01em;color:var(--sobre-norte);text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:10px}
+.logo{display:inline-block;width:14px;height:14px;background:var(--oro);color:transparent;overflow:hidden}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{color:var(--sobre-norte);opacity:.85;text-decoration:none;font-size:14px;padding:4px 10px}
+nav a:hover{opacity:1;box-shadow:inset 0 -2px 0 var(--oro)}
+nav a[aria-current="page"]{opacity:1;font-weight:700;box-shadow:inset 0 -3px 0 var(--oro)}
+main{padding-top:40px;padding-bottom:40px}
+.doc{background:var(--papel-alto);border:1px solid var(--linea);margin-top:24px;padding:32px 40px}
+h1,h2,h3{font-family:var(--display);font-weight:800;color:var(--norte-texto);letter-spacing:-.01em}
+h1{font-size:36px;line-height:40px;margin:.2em 0 .6em}
+h2{font-size:26px;line-height:32px;margin-top:2em;padding-bottom:.3em;border-bottom:1px solid var(--linea)}
+h3{font-size:20px;line-height:26px;margin-top:1.6em}
+code{font:.88em var(--mono);background:var(--norte-suave);padding:.1em .35em}
+pre{background:var(--norte-suave);border-left:4px solid var(--norte);padding:14px 16px;overflow:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:.85em}
+table{border-collapse:collapse;display:block;overflow-x:auto;margin:1em 0;font-size:15px}
+th,td{border:1px solid var(--linea);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--norte);color:var(--sobre-norte)}
+blockquote{margin:1em 0;padding:.4em 1em;border-left:4px solid var(--oro);background:var(--oro-suave);color:var(--tinta)}
+hr{border:0;border-top:1px solid var(--linea);margin:2em 0}
+img{max-width:100%}
+/* Pie: banda pavonada */
+.foot{max-width:none;background:var(--pavonado);color:#FAF7F1;font-size:14px;line-height:20px;padding:20px max(24px,calc((100% - 932px)/2))}
+.foot a{color:var(--oro)}
+.foot code{background:transparent;color:inherit}
+/* Portada */
+.hero{margin-top:8px;padding:8px 0 16px;border-left:8px solid var(--grana);padding-left:24px}
+.hero h1{font-size:64px;line-height:64px;letter-spacing:-.02em;margin-bottom:.2em}
+.lead{font:500 24px/30px var(--display);color:var(--tinta-suave);max-width:720px}
+.pill{display:inline-block;font-size:14px;line-height:18px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--tinta-suave);margin-bottom:10px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:24px 0;font-size:14px}
+.flow span{background:var(--albero);color:#131A2A;padding:4px 12px;font-weight:700}
+.flow i{color:var(--tinta-suave);font-style:normal}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;margin:24px 0 8px}
+.card{display:block;background:var(--papel-alto);border:1px solid var(--linea);border-top:4px solid var(--norte);padding:16px 20px;color:var(--tinta);text-decoration:none}
+.card:hover{border-top-color:var(--grana)}
+.card b{display:block;font:800 19px/24px var(--display);color:var(--norte-texto);margin-bottom:4px}
+.card small{color:var(--tinta-suave);font-size:14px;line-height:20px;display:block}
+.home h2{border:0;margin-top:1.8em}
+.tema-sel select{font:inherit;border-radius:2px;border:1px solid currentColor;background:transparent;color:inherit;padding:0 4px}
+.tema-sel option{color:#131A2A}
+@media (max-width:640px){.doc{padding:20px 18px;margin-left:-24px;margin-right:-24px}.hero h1{font-size:44px;line-height:46px}}

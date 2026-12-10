@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="{{ site.lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% if page.title and page.url != "/" %}{{ page.title }} · {% endif %}{{ site.title }}</title>
+<meta name="description" content="{{ page.description | default: site.description }}">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap">
+{%- comment -%} Tema por defecto en _config.yml (tema: rumbo-norte | factory). El selector del pie lo cambia en este navegador. {%- endcomment %}
+<link id="tema" rel="stylesheet" href="{{ '/assets/tema-' | append: site.tema | append: '.css' | relative_url }}" data-base="{{ '/assets/tema-' | relative_url }}">
+<script>
+(function(){try{var t=localStorage.getItem('criba-tema');if(t==='factory'||t==='rumbo-norte'){var l=document.getElementById('tema');l.href=l.dataset.base+t+'.css';}}catch(e){}})();
+</script>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="{{ '/' | relative_url }}"><span class="logo" aria-hidden="true">◆</span> {{ site.title }}</a>
+    <nav aria-label="Secciones">
+      {% for l in site.nav %}
+      {% if l.url contains "://" %}{% assign href = l.url %}{% else %}{% assign href = l.url | relative_url %}{% endif %}
+      <a href="{{ href }}"{% if page.url == l.url %} aria-current="page"{% endif %}>{{ l.titulo }}</a>
+      {% endfor %}
+      <a href="https://github.com/{{ site.repository }}">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="contenido" class="wrap {% if page.url == '/' %}home{% else %}doc{% endif %}">
+{{ content }}
+</main>
+<footer class="wrap foot">
+  {% if page.source_path %}<a href="https://github.com/{{ site.repository }}/blob/main/{{ page.source_path }}">Ver o editar esta página en GitHub</a> · {% endif %}
+  Generada desde la rama <code>main</code> ·
+  <label class="tema-sel">Tema
+    <select id="tema-sel">
+      <option value="rumbo-norte">Rumbo Norte</option>
+      <option value="factory">Software Factory</option>
+    </select>
+  </label>
+</footer>
+<script>
+(function(){var l=document.getElementById('tema'),s=document.getElementById('tema-sel');
+s.value=/tema-factory\.css$/.test(l.getAttribute('href'))?'factory':'rumbo-norte';
+s.addEventListener('change',function(){l.href=l.dataset.base+s.value+'.css';try{localStorage.setItem('criba-tema',s.value);}catch(e){}});})();
+</script>
+</body>
+</html>

@@ -56,3 +56,7 @@ staging/
 *.MOV
 *.mp4
 *.zip
+
+# --- Web de documentación (se genera en CI) ---
+_site-src/
+_site/

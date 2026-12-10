@@ -7,6 +7,7 @@
 ``python -m cribaengine google disconnect``       revoca y borra la conexión
 ``python -m cribaengine google quota``            espacio usado en la cuenta (solo lectura)
 ``python -m cribaengine google folders [id]``     carpetas de Mi unidad o de una carpeta (solo lectura)
+``python -m cribaengine criba <takeout…> --salida <carpeta>``  propone qué apartar (no borra nada)
 """
 import argparse
 import sys
@@ -39,7 +40,24 @@ def main() -> int:
     google.add_parser("disconnect", help="Revoca y borra la conexión")
     google.add_parser("quota", help="Espacio usado en la cuenta de Google")
     google.add_parser("folders", help="Carpetas de Drive").add_argument("parent", nargs="?", default="root")
+    criba = sub.add_parser("criba", help="Propone qué fotos apartar de un Takeout (no borra nada)")
+    criba.add_argument("rutas", nargs="+", type=Path, help="Carpetas o ZIP de Google Takeout")
+    criba.add_argument("--salida", type=Path, required=True, help="Carpeta para el informe y el CSV")
+    criba.add_argument("--procesos", type=int, default=None, help="Procesos en paralelo (por defecto, todos los núcleos)")
+    criba.add_argument("--nitidez-min", type=float, default=None, help="Umbral de foto borrosa (40 por defecto)")
     args = parser.parse_args()
+
+    if args.command == "criba":
+        try:
+            from cribaengine.photos.criba import NITIDEZ_MIN, ejecutar
+        except ImportError as exc:
+            print(f"Falta el extra de fotos: uv sync --extra fotos ({exc})", file=sys.stderr)
+            return 1
+        datos = ejecutar(args.rutas, args.salida, procesos=args.procesos,
+                         nitidez_min=args.nitidez_min if args.nitidez_min is not None else NITIDEZ_MIN)
+        print(f"Listo: {datos['conservar']} se conservan y {datos['apartar']} se apartan "
+              f"de {datos['ficheros']}. Abre {args.salida / 'informe.html'}")
+        return 0
 
     if args.command == "serve":
         from cribaengine.server import serve
@@ -64,7 +82,7 @@ def main() -> int:
             client = DriveClient(auth.session())
             if args.action == "quota":
                 q = client.quota()
-                gb = lambda n: f"{n / 1024 ** 3:.2f} GB"  # noqa: E731
+                gb = lambda n: f"{n / 1024 ** 3:.2f} GB"
                 print(f"Usado: {gb(q.usage)} de {gb(q.limit) if q.limit else 'sin límite'} · "
                       f"en Drive: {gb(q.usage_in_drive)} · en la papelera: {gb(q.usage_in_trash)}")
             else:

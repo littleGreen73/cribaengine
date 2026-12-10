@@ -1,0 +1,27 @@
+# Web de documentación de CribaEngine (GitHub Pages).
+# La construye .github/workflows/pages.yml desde _site-src/, que genera docs-site/build.mjs.
+title: CribaEngine
+description: Motor local-first de Criba. Indexa, detecta duplicados, gestiona la cuarentena y habla con Google Drive, Takeout y Apple Fotos.
+lang: es
+baseurl: /cribaengine
+url: https://littlegreen73.github.io
+repository: littleGreen73/cribaengine
+# Tema por defecto: rumbo-norte (kit de marca Rumbo Norte) o factory (el de la Software Factory).
+tema: rumbo-norte
+nav:
+  - { url: /, titulo: Inicio }
+  - { url: /README.html, titulo: README }
+  - { url: "https://littlegreen73.github.io/criba/", titulo: App Criba }
+markdown: kramdown
+kramdown:
+  input: GFM
+  hard_wrap: false
+  auto_ids: true
+plugins:
+  - jekyll-relative-links
+relative_links:
+  enabled: true
+  collections: false
+defaults:
+  - scope: { path: "" }
+    values: { layout: default }

@@ -1,0 +1,34 @@
+---
+title: CribaEngine
+description: Motor local-first de Criba. Indexa, detecta duplicados, gestiona la cuarentena y habla con Google Drive, Takeout y Apple Fotos.
+---
+<div class="hero">
+  <picture class="hero-brujula"><source srcset="assets/marca/rumbo-norte-brujula-oscuro.svg" media="(prefers-color-scheme: dark)"><img src="assets/marca/rumbo-norte-brujula-claro.svg" alt="" width="120" height="120"></picture>
+  <span class="pill">Pre-0.1 · Python 3.11</span>
+  <h1>CribaEngine</h1>
+  <p class="lead">El motor de Criba. Corre en tu equipo, lee tus fuentes de fotos y aparta lo que sobra sin sacar nada de casa.</p>
+  <div class="flow" aria-label="Qué hace el motor">
+    <span>Fuentes</span><i>→</i><span>Inventario en SQLite</span><i>→</i><span>Duplicados</span><i>→</i><span>Cuarentena</span><i>→</i><span>API local</span>
+  </div>
+</div>
+
+<div class="cards">
+  <a class="card" href="README.html"><b>README del repositorio</b><small>Qué hay ya, cómo arrancar el servidor local, variables de entorno y convenciones.</small></a>
+  <a class="card" href="https://littlegreen73.github.io/criba/"><b>App Criba</b><small>La PWA que sirve el motor, con las ediciones CribaLocal y CribaPro.</small></a>
+</div>
+
+## Qué hay ya
+
+| Módulo | Qué hace |
+| :--- | :--- |
+| `cribaengine/api/` | FastAPI con un token por sesión, `/health`, trabajos con progreso SSE, Google y la ingesta |
+| `cribaengine/core/` | Ajustes, logs, SQLite con migraciones, modelos, repositorios, trabajos en segundo plano y almacén de secretos |
+| `cribaengine/sources/` | Takeout (ZIP o carpeta, con las fechas de los `.json`), Google Drive sin descargas y OAuth de Google |
+
+## Empezar
+
+```bash
+uv sync                              # .venv con Python 3.11 y las dependencias
+uv run pytest                        # tests
+uv run python -m cribaengine serve   # servidor local en 127.0.0.1, puerto libre
+```

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <polygon points="176.57,63.43 118.74,96.03 120,120" fill="#3A3D8F"/>
+  <polygon points="176.57,63.43 143.97,121.26 120,120" fill="#6E71C2"/>
+  <polygon points="176.57,176.57 143.97,118.74 120,120" fill="#3A3D8F"/>
+  <polygon points="176.57,176.57 118.74,143.97 120,120" fill="#6E71C2"/>
+  <polygon points="63.43,176.57 121.26,143.97 120,120" fill="#3A3D8F"/>
+  <polygon points="63.43,176.57 96.03,118.74 120,120" fill="#6E71C2"/>
+  <polygon points="63.43,63.43 96.03,121.26 120,120" fill="#3A3D8F"/>
+  <polygon points="63.43,63.43 121.26,96.03 120,120" fill="#6E71C2"/>
+  <polygon points="232,120 145.98,105 120,120" fill="#22394B"/>
+  <polygon points="232,120 145.98,135 120,120" fill="#4A6478"/>
+  <polygon points="120,232 135,145.98 120,120" fill="#22394B"/>
+  <polygon points="120,232 105,145.98 120,120" fill="#4A6478"/>
+  <polygon points="8,120 94.02,135 120,120" fill="#22394B"/>
+  <polygon points="8,120 94.02,105 120,120" fill="#4A6478"/>
+  <polygon points="120,8 105,94.02 120,120" fill="#A6122B"/>
+  <polygon points="120,8 135,94.02 120,120" fill="#D2475C"/>
+  <circle cx="120" cy="120" r="16" fill="#C8921E"/>
+</svg>

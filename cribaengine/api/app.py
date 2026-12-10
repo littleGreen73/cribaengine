@@ -4,7 +4,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from functools import partial
 
-from fastapi import Depends, FastAPI
+from fastapi import APIRouter, Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from cribaengine import __version__
@@ -12,7 +12,12 @@ from cribaengine.api import google, health, ingest, jobs
 from cribaengine.api.auth import require_token
 from cribaengine.core.db import Database
 from cribaengine.core.jobs import JobManager, selftest_job
-from cribaengine.core.repositories import JobRepository, MediaRepository, SettingsRepository
+from cribaengine.core.modulos import activos, estado_modulos, librerias_instaladas
+from cribaengine.core.repositories import (
+    JobRepository,
+    MediaRepository,
+    SettingsRepository,
+)
 from cribaengine.core.secret_store import KeyringStore, SecretStore
 from cribaengine.core.settings import Settings
 from cribaengine.sources import drive, takeout
@@ -23,6 +28,10 @@ log = logging.getLogger(__name__)
 
 # Orígenes de la ventana Tauri (macOS / Windows) y del servidor de desarrollo de Vite.
 ALLOWED_ORIGINS = ["tauri://localhost", "http://tauri.localhost", "http://localhost:1420"]
+
+# Rutas de cada módulo. Solo se registran si el módulo está activo (SPEC-001 FR-005).
+# Los módulos aún no tienen rutas propias: llegan en las fases 1 a 3.
+RUTAS_POR_MODULO: dict[str, list[APIRouter]] = {"fotos": [], "documentos": [], "consolidacion": []}
 
 
 @asynccontextmanager
@@ -37,6 +46,11 @@ def create_app(settings: Settings | None = None, secrets: SecretStore | None = N
                   dependencies=[Depends(require_token)],
                   docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
+    app.state.modulos = estado_modulos(settings, librerias_instaladas)
+    app.state.modulos_activos = activos(app.state.modulos)
+    for estado in app.state.modulos:
+        if estado.pedido and not estado.activo:
+            log.warning("Módulo %s no disponible: %s", estado.nombre, estado.motivo)
     app.state.db = Database(settings.db_path)
     app.state.db.migrate()
     app.state.google = GoogleAuth(secrets or KeyringStore(), SettingsRepository(app.state.db))
@@ -60,6 +74,9 @@ def create_app(settings: Settings | None = None, secrets: SecretStore | None = N
     app.include_router(jobs.router)
     app.include_router(ingest.router)
     app.include_router(google.router)
+    for nombre in sorted(app.state.modulos_activos):
+        for router in RUTAS_POR_MODULO.get(nombre, []):
+            app.include_router(router)
     return app
 
 

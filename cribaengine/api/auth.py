@@ -1,11 +1,13 @@
-"""Token por sesión (ADR-01): toda petición debe traer el token que la app Tauri pasó al backend.
+"""Token por sesión: toda petición debe traer el token del motor.
 
 Se acepta en la cabecera ``Authorization: Bearer <token>`` o, para ``EventSource`` (SSE), que no
-permite cabeceras, en el parámetro ``?token=``.
+permite cabeceras, en el parámetro ``?token=``. El acceso de la PWA con cookie llega con T-010.
 """
 import secrets
 
-from fastapi import HTTPException, Request, status
+from fastapi import Request, status
+
+from cribaengine.api.errores import ErrorApi
 
 
 def require_token(request: Request) -> None:
@@ -13,5 +15,5 @@ def require_token(request: Request) -> None:
     header = request.headers.get("authorization", "")
     supplied = header[7:] if header.lower().startswith("bearer ") else request.query_params.get("token", "")
     if not supplied or not secrets.compare_digest(supplied, expected):
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Token no válido",
-                            headers={"WWW-Authenticate": "Bearer"})
+        raise ErrorApi(status.HTTP_401_UNAUTHORIZED, "no_autenticado", "Falta el token o no es válido",
+                       {"WWW-Authenticate": "Bearer"})

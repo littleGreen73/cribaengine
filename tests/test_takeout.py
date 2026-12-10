@@ -197,9 +197,9 @@ def test_api_ingesta_takeout(client, tmp_path):
     from tests.conftest import TOKEN
     auth = {"Authorization": f"Bearer {TOKEN}"}
     z = make_takeout(tmp_path / "takeout-001.zip")
-    job = client.post("/ingest/takeout", json={"paths": [str(z)]}, headers=auth).json()
+    job = client.post("/api/v1/ingesta/takeout", json={"rutas": [str(z)]}, headers=auth).json()
     done = client.app.state.jobs.wait(job["id"], timeout=10)
     assert done.status == "DONE" and done.result["items"] == 3
-    assert client.post("/ingest/takeout", json={"paths": [str(tmp_path / "no.zip")]},
+    assert client.post("/api/v1/ingesta/takeout", json={"rutas": [str(tmp_path / "no.zip")]},
                        headers=auth).status_code == 422
-    assert client.post("/ingest/takeout", json={"paths": []}, headers=auth).status_code == 422
+    assert client.post("/api/v1/ingesta/takeout", json={"rutas": []}, headers=auth).status_code == 422

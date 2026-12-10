@@ -64,9 +64,9 @@ def test_modulo_inactivo_no_expone_rutas(tmp_path, monkeypatch, secrets):
 
     sin = Settings(token=TOKEN, data_dir=tmp_path / "a", cache_dir=tmp_path / "c")
     with TestClient(app_mod.create_app(sin, secrets)) as c:
-        assert c.get("/prueba-documentos", headers=cabecera).status_code == 404
+        assert c.get("/api/v1/prueba-documentos", headers=cabecera).status_code == 404
         assert "documentos" not in c.app.state.modulos_activos
 
     con = sin.model_copy(update={"modulos": Modulos(documentos=True), "data_dir": tmp_path / "b"})
     with TestClient(app_mod.create_app(con, secrets)) as c:
-        assert c.get("/prueba-documentos", headers=cabecera).json() == {"ok": True}
+        assert c.get("/api/v1/prueba-documentos", headers=cabecera).json() == {"ok": True}

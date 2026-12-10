@@ -21,7 +21,7 @@ description: Motor local-first de Criba. Indexa, detecta duplicados, gestiona la
 
 | Módulo | Qué hace |
 | :--- | :--- |
-| `cribaengine/api/` | FastAPI con un token por sesión, `/health`, trabajos con progreso SSE, Google y la ingesta |
+| `cribaengine/api/` | API local en `/api/v1`, en español: `/estado`, `/trabajos` (avance por SSE), `/ingesta` y `/fuentes/google`, con token por sesión |
 | `cribaengine/core/` | Ajustes, logs, SQLite con migraciones, modelos, repositorios, trabajos en segundo plano y almacén de secretos |
 | `cribaengine/sources/` | Takeout (ZIP o carpeta, con las fechas de los `.json`), Google Drive sin descargas y OAuth de Google |
 

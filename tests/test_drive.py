@@ -175,8 +175,8 @@ def test_ingesta_no_recursiva(fake, drv, media):  # noqa: F811
 
 def test_api_sin_cuenta_conectada_409(client_api):
     h, c = client_api
-    assert c.get("/google/quota", headers=h).status_code == 409
-    assert c.post("/ingest/drive", json={}, headers=h).status_code == 409
+    assert c.get("/api/v1/fuentes/google/cuota", headers=h).status_code == 409
+    assert c.post("/api/v1/ingesta/drive", json={}, headers=h).status_code == 409
 
 
 def test_api_cuota_carpetas_e_ingesta(client_api, fake, monkeypatch):
@@ -186,9 +186,9 @@ def test_api_cuota_carpetas_e_ingesta(client_api, fake, monkeypatch):
     c.app.state.drive_client = lambda: DriveClient(fake, sleep=lambda s: None)
     monkeypatch.setattr(c.app.state.google, "status",
                         lambda: type("S", (), {"connected": True})())
-    assert c.get("/google/quota", headers=h).json()["limit"] == 15 * 1024 ** 3
-    assert c.get("/google/folders", headers=h).json() == [{"id": "fotos", "name": "Fotos"}]
-    job = c.post("/ingest/drive", json={"folder_ids": ["fotos"]}, headers=h).json()
+    assert c.get("/api/v1/fuentes/google/cuota", headers=h).json()["limite"] == 15 * 1024 ** 3
+    assert c.get("/api/v1/fuentes/google/carpetas", headers=h).json() == [{"id": "fotos", "nombre": "Fotos"}]
+    job = c.post("/api/v1/ingesta/drive", json={"carpetas": ["fotos"]}, headers=h).json()
     done = c.app.state.jobs.wait(job["id"], timeout=10)
     assert done.status == "DONE" and done.result["photos"] == 3
 

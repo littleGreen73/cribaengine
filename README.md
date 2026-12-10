@@ -8,7 +8,7 @@ Motor **local-first** de la familia **Criba**: un paquete Python con una API loc
 
 | Módulo | Qué hace |
 | :--- | :--- |
-| `cribaengine/api/` | FastAPI con un token por sesión en todas las rutas, `/health`, trabajos con progreso SSE, Google y la ingesta |
+| `cribaengine/api/` | API local en `/api/v1`, en español y con errores `{codigo, mensaje}`: `/estado`, `/trabajos` (avance en directo por SSE), `/ingesta` y `/fuentes/google`. Token por sesión en todas las rutas; la descripción está en `/api/v1/openapi.json` |
 | `cribaengine/core/` | Ajustes (`CRIBA_*`), logs, SQLite con migraciones, modelos, repositorios, trabajos en segundo plano y almacén de secretos (`keyring`) |
 | `cribaengine/sources/` | Takeout (ZIP o carpeta, con las fechas de los `.json`), Google Drive sin descargas (MD5, paginación, reintentos) y OAuth de Google |
 

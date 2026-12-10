@@ -186,23 +186,24 @@ def test_sin_cuenta_conectada(auth, client_json):
 
 def test_api_google(client, client_json, fake_google):
     h = {"Authorization": f"Bearer {TOKEN}"}
-    assert client.get("/google/status", headers=h).json() == {
-        "client_configured": False, "connected": False, "email": None, "name": None}
-    assert client.post("/google/connect", headers=h).status_code == 409  # sin cliente
+    assert client.get("/api/v1/fuentes/google/estado", headers=h).json() == {
+        "cliente_configurado": False, "conectado": False, "correo": None, "nombre": None}
+    assert client.post("/api/v1/fuentes/google/conectar", headers=h).status_code == 409  # sin cliente
 
-    r = client.post("/google/client", json={"path": str(client_json)}, headers=h)
-    assert r.status_code == 200 and r.json()["client_id"].startswith("123-abc")
+    r = client.post("/api/v1/fuentes/google/cliente", json={"ruta": str(client_json)}, headers=h)
+    assert r.status_code == 200 and r.json()["cliente_id"].startswith("123-abc")
 
-    job = client.post("/google/connect", headers=h).json()
+    job = client.post("/api/v1/fuentes/google/conectar", headers=h).json()
     done = client.app.state.jobs.wait(job["id"], timeout=10)
     assert done.status == "DONE" and done.result["email"] == "luis@gmail.com"
-    assert client.get("/google/status", headers=h).json()["connected"] is True
+    assert client.get("/api/v1/fuentes/google/estado", headers=h).json()["conectado"] is True
 
-    assert client.post("/google/disconnect", headers=h).json()["connected"] is False
+    assert client.post("/api/v1/fuentes/google/desconectar", headers=h).json()["conectado"] is False
 
 
 def test_api_cliente_no_valido(client, tmp_path):
     bad = tmp_path / "x.json"
     bad.write_text("{}", encoding="utf-8")
-    r = client.post("/google/client", json={"path": str(bad)}, headers={"Authorization": f"Bearer {TOKEN}"})
+    r = client.post("/api/v1/fuentes/google/cliente", json={"ruta": str(bad)},
+                    headers={"Authorization": f"Bearer {TOKEN}"})
     assert r.status_code == 422

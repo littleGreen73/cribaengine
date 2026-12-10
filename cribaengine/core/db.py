@@ -107,6 +107,27 @@ MIGRATIONS: list[str] = [
         value_json TEXT NOT NULL
     );
     """,
+    # 2 · Tablas en español (TEC-01 de Criba, ADR-C09) y sesiones de la PWA (ADR-C03).
+    # Las columnas siguen como estaban. RENAME actualiza las claves foráneas de las demás tablas.
+    """
+    ALTER TABLE job RENAME TO trabajos;
+    ALTER TABLE media_item RENAME TO items;
+    ALTER TABLE duplicate_group RENAME TO grupos;
+    ALTER TABLE group_member RENAME TO grupo_miembros;
+    ALTER TABLE import_log RENAME TO registro_importacion;
+    ALTER TABLE cleanup_history RENAME TO historial;
+    ALTER TABLE tag RENAME TO etiquetas;
+    ALTER TABLE settings RENAME TO ajustes;
+
+    -- Sesiones de la PWA: solo el hash del valor de la cookie, nunca el valor.
+    CREATE TABLE sesiones (
+        hash        TEXT PRIMARY KEY,
+        creada_en   TEXT NOT NULL,
+        caduca_en   TEXT NOT NULL,
+        ultimo_uso  TEXT
+    );
+    CREATE INDEX ix_sesiones_caduca ON sesiones(caduca_en);
+    """,
 ]
 
 

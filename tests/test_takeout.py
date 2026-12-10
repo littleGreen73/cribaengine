@@ -56,8 +56,8 @@ def make_takeout(path: Path, extra: dict[str, bytes] | None = None) -> Path:
 def media(tmp_path) -> MediaRepository:
     db = Database(tmp_path / "criba.db")
     db.migrate()
-    with db.connect() as conn:  # media_item.job_id tiene clave foránea a job
-        conn.execute("INSERT INTO job (id, type, status, created_at) VALUES (?, 'ingest_takeout', 'RUNNING', 'now')",
+    with db.connect() as conn:  # items.job_id tiene clave foránea a trabajos
+        conn.execute("INSERT INTO trabajos (id, type, status, created_at) VALUES (?, 'ingest_takeout', 'RUNNING', 'now')",
                      (JOB_ID,))
     return MediaRepository(db)
 

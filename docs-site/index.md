@@ -3,6 +3,7 @@ title: CribaEngine
 description: Motor local-first de Criba. Indexa, detecta duplicados, gestiona la cuarentena y habla con Google Drive, Takeout y Apple Fotos.
 ---
 <div class="hero">
+  <picture class="hero-brujula"><source srcset="assets/marca/rumbo-norte-brujula-oscuro.svg" media="(prefers-color-scheme: dark)"><img src="assets/marca/rumbo-norte-brujula-claro.svg" alt="" width="120" height="120"></picture>
   <span class="pill">Pre-0.1 · Python 3.11</span>
   <h1>CribaEngine</h1>
   <p class="lead">El motor de Criba. Corre en tu equipo, lee tus fuentes de fotos y aparta lo que sobra sin sacar nada de casa.</p>

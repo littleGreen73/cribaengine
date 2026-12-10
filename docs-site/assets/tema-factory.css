@@ -52,3 +52,4 @@ img{max-width:100%}
 .home h2{border:0;margin-top:1.8em}
 @media (max-width:640px){.doc{padding:20px 18px;border-radius:0;margin-left:-20px;margin-right:-20px}.hero h1{font-size:2rem}}
 .tema-sel select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line-strong);border-radius:6px;padding:0 4px}
+.brujula,.hero-brujula{display:none}

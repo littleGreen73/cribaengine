@@ -63,3 +63,9 @@ img{max-width:100%}
 .tema-sel select{font:inherit;border-radius:2px;border:1px solid currentColor;background:transparent;color:inherit;padding:0 4px}
 .tema-sel option{color:#131A2A}
 @media (max-width:640px){.doc{padding:20px 18px;margin-left:-24px;margin-right:-24px}.hero h1{font-size:44px;line-height:46px}}
+/* Brújula del kit: completa a 48px o más; por debajo, el icono (favicon). El norte siempre arriba. */
+.logo{display:none}
+.brujula{display:block;width:48px;height:48px}
+.hero{position:relative}
+.hero-brujula img{position:absolute;right:0;top:8px;width:120px;height:120px}
+@media (max-width:640px){.hero-brujula{display:none}}

@@ -58,6 +58,9 @@ port: 0
 # Al arrancar, abrir el navegador con la app (enlace de un solo uso). false en servidores.
 abrir_navegador: true
 
+# Carpeta de la PWA que sirve el motor. Sin ella, la hermana ../criba/pwa (desarrollo).
+# pwa_dir: D:/Criba/pwa
+
 # Nivel del registro: DEBUG, INFO, WARNING o ERROR.
 log_level: INFO
 

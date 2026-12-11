@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from cribaengine import __version__
-from cribaengine.api import acceso, capacidades, errores, estado, fuentes_google, ingesta, trabajos
+from cribaengine.api import acceso, capacidades, errores, estado, fuentes_google, ingesta, pwa, trabajos
 from cribaengine.api.auth import require_token
 from cribaengine.core.acceso import Enlaces, Sesiones
 from cribaengine.core.db import Database
@@ -100,6 +100,9 @@ def create_app(settings: Settings | None = None, secrets: SecretStore | None = N
         """Descripción de la API, con la misma autenticación que el resto (SPEC-005 FR-006)."""
         return request.app.openapi()
 
+    # La PWA, la última: su montaje en «/» recoge todo lo que no es de la API.
+    app.state.pwa_dir = None
+    pwa.montar(app, settings.pwa_dir)
     return app
 
 

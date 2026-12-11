@@ -222,6 +222,24 @@ def google(args, motor: Motor) -> int:
 
 # ----------------------------------------------------------------------------------- main
 
+def cribar(args) -> int:
+    """Criba de un Takeout (``cribaengine.photos.criba``): propone qué apartar, no borra nada."""
+    try:
+        from cribaengine.photos.criba import NITIDEZ_MIN, ejecutar
+    except ImportError as exc:
+        _err(f"falta el extra de fotos: uv sync --extra fotos ({exc})")
+        return SALIDA_ERROR
+    faltan = [str(r) for r in args.rutas if not r.exists()]
+    if faltan:
+        _err(f"no existe: {', '.join(faltan)}")
+        return SALIDA_ERROR
+    datos = ejecutar(args.rutas, args.salida, procesos=args.procesos,
+                     nitidez_min=args.nitidez_min if args.nitidez_min is not None else NITIDEZ_MIN)
+    print(f"Listo: {datos['conservar']} se conservan y {datos['apartar']} se apartan "
+          f"de {datos['ficheros']}. Abre {args.salida / 'informe.html'}")
+    return 0
+
+
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="criba", description="Motor local de Criba.")
     p.add_argument("--version", action="version", version=f"criba {__version__}")
@@ -234,6 +252,12 @@ def parser() -> argparse.ArgumentParser:
     buscar = sub.add_parser("buscar", help="Busca fotos por su contenido (fase 2)")
     buscar.add_argument("texto", nargs="+")
     sub.add_parser("abrir", help="Abre la app en el navegador")
+    cribar = sub.add_parser("cribar", help="Propone qué fotos apartar de un Takeout (no borra nada)")
+    cribar.add_argument("rutas", nargs="+", type=Path, help="Carpetas o ZIP de Google Takeout")
+    cribar.add_argument("--salida", type=Path, required=True, help="Carpeta para el informe y el CSV")
+    cribar.add_argument("--procesos", type=int, default=None,
+                        help="Procesos en paralelo (por defecto, todos los núcleos)")
+    cribar.add_argument("--nitidez-min", type=float, default=None, help="Umbral de foto borrosa (40 por defecto)")
     google_p = sub.add_parser("google", help="Cuenta de Google").add_subparsers(dest="action", required=True)
     google_p.add_parser("client", help="Importa el JSON del cliente OAuth").add_argument("path", type=Path)
     google_p.add_parser("connect", help="Conecta la cuenta (abre el navegador)")
@@ -252,6 +276,9 @@ def main(argv: list[str] | None = None, secrets=None) -> int:
     if args.command == "buscar":
         print("La búsqueda llega en una versión posterior (fase 2 de Criba).")
         return 0
+
+    if args.command == "cribar":
+        return cribar(args)
 
     try:
         if args.command in ("serve", "abrir"):

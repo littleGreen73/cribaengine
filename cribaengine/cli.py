@@ -164,15 +164,29 @@ def indexar(motor: Motor, tipo: str, params: dict, salida=None) -> int:
 # -------------------------------------------------------------------------------- criba abrir
 
 def abrir(settings) -> int:
-    """Abre la PWA con un enlace de un solo uso. Lee ``motor.json`` (ADR-C04), que llega con T-010."""
-    motor_json = settings.data_dir / "motor.json"
-    if not motor_json.is_file():
+    """Abre la PWA con un enlace de un solo uso (SPEC-004 FR-010). Lee ``motor.json`` (ADR-C04)."""
+    import urllib.error
+    import urllib.request
+    import webbrowser
+
+    from cribaengine.core.acceso import leer_motor_json
+
+    motor = leer_motor_json(settings.data_dir)
+    if not motor:
         _err("el motor no está arrancado. Arráncalo con «criba serve» (se abrirá el navegador solo).")
         return SALIDA_ERROR
-    # El canje por un enlace de un solo uso llega con T-010 (SPEC-003); hasta entonces solo se
-    # comprueba que el motor está arrancado.
-    _err("el motor está arrancado, pero el acceso con enlace de un solo uso aún no existe (T-010).")
-    return SALIDA_ERROR
+    peticion = urllib.request.Request(f"http://127.0.0.1:{motor['puerto']}/api/v1/acceso/enlace", method="POST",
+                                      headers={"Authorization": f"Bearer {motor['token']}"})
+    try:
+        with urllib.request.urlopen(peticion, timeout=5) as r:
+            url = json.loads(r.read())["url"]
+    except (urllib.error.URLError, OSError, ValueError, KeyError):
+        _err("el motor no responde. Si se cerró mal, vuelve a arrancarlo con «criba serve».")
+        return SALIDA_ERROR
+    print("Abriendo Criba en el navegador…")
+    if not webbrowser.open(url):
+        print(f"No se pudo abrir el navegador. Abre este enlace (vale una vez, 5 minutos): {url}")
+    return 0
 
 
 # ------------------------------------------------------------------------------- criba google

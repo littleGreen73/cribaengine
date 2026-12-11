@@ -19,7 +19,7 @@ def test_sin_token_401_en_espanol(client):
     r = client.get("/api/v1/estado")
     assert r.status_code == 401
     assert r.headers["www-authenticate"] == "Bearer"
-    assert r.json() == {"codigo": "no_autenticado", "mensaje": "Falta el token o no es válido"}
+    assert r.json()["codigo"] == "no_autenticado" and "criba abrir" in r.json()["mensaje"]
 
 
 def test_token_incorrecto_401(client):

@@ -90,6 +90,8 @@ class Settings(BaseSettings):
     perfil: Literal["personal", "pro"] = "personal"
     modulos: Modulos = Field(default_factory=Modulos)
     umbrales: Umbrales = Field(default_factory=Umbrales)
+    licencia: str | None = Field(None, repr=False)  # en la fase 0, solo la de desarrollo (SPEC-002)
+    modo_desarrollo: bool = False
 
     host: str = "127.0.0.1"
     port: int = Field(0, ge=0, le=65535)  # 0 = puerto libre elegido al arrancar

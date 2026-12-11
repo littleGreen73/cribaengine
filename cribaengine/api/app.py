@@ -8,11 +8,12 @@ from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from cribaengine import __version__
-from cribaengine.api import errores, estado, fuentes_google, ingesta, trabajos
+from cribaengine.api import capacidades, errores, estado, fuentes_google, ingesta, trabajos
 from cribaengine.api.auth import require_token
 from cribaengine.core.db import Database
 from cribaengine.core.jobs import JobManager, selftest_job
-from cribaengine.core.modulos import activos, estado_modulos, librerias_instaladas
+from cribaengine.core.licencia import edicion, verificar
+from cribaengine.core.modulos import MODULOS, NO_LICENCIA, activos, estado_modulos, librerias_instaladas
 from cribaengine.core.repositories import (
     JobRepository,
     MediaRepository,
@@ -49,7 +50,9 @@ def create_app(settings: Settings | None = None, secrets: SecretStore | None = N
                   dependencies=[Depends(require_token)],
                   docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
-    app.state.modulos = estado_modulos(settings, librerias_instaladas)
+    app.state.licencia = verificar(settings)
+    app.state.edicion = edicion(settings, app.state.licencia)
+    app.state.modulos = estado_modulos(settings, librerias_instaladas, app.state.edicion)
     app.state.modulos_activos = activos(app.state.modulos)
     for modulo in app.state.modulos:
         if modulo.pedido and not modulo.activo:
@@ -74,11 +77,17 @@ def create_app(settings: Settings | None = None, secrets: SecretStore | None = N
     app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS,
                        allow_methods=["*"], allow_headers=["*"])
     errores.registrar(app)
-    for router in (estado.router, trabajos.router, ingesta.router, fuentes_google.router):
+    for router in (estado.router, capacidades.router, trabajos.router, ingesta.router, fuentes_google.router):
         app.include_router(router, prefix=PREFIJO)
-    for nombre in sorted(app.state.modulos_activos):
-        for router in RUTAS_POR_MODULO.get(nombre, []):
-            app.include_router(router, prefix=PREFIJO)
+    for modulo in app.state.modulos:
+        # Activo: sus rutas. Pedido e instalado pero sin licencia Pro: sus rutas responden
+        # «Disponible en Pro» (SPEC-002 FR-003). Cualquier otro caso: sin rutas (SPEC-001 FR-005).
+        bloqueado = modulo.motivo == NO_LICENCIA and modulo.instalado
+        if not (modulo.activo or bloqueado):
+            continue
+        guardas = [Depends(capacidades.requiere_pro)] if MODULOS[modulo.nombre].solo_pro else []
+        for router in RUTAS_POR_MODULO.get(modulo.nombre, []):
+            app.include_router(router, prefix=PREFIJO, dependencies=guardas)
 
     @app.get(f"{PREFIJO}/openapi.json", include_in_schema=False)
     def descripcion_api(request: Request) -> dict:

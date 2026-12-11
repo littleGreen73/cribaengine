@@ -4,7 +4,8 @@ Un módulo está **activo** solo si está pedido en la configuración **y** su e
 está instalado. Lo segundo se comprueba buscando sus librerías, sin importarlas (rápido y sin
 efectos). Los módulos no activos no registran rutas en la API.
 
-La licencia (T-009, SPEC-002) añadirá el motivo «no incluido en la licencia».
+Los módulos de CribaPro (documentos y consolidación) necesitan además la edición ``pro``
+(SPEC-002); si no, quedan con el motivo «no incluido en la licencia».
 """
 from __future__ import annotations
 
@@ -20,16 +21,18 @@ class DefModulo:
     nombre: str
     extra: str               # extra de instalación: cribaengine[<extra>]
     librerias: tuple[str, ...]  # nombres de importación que deben existir
+    solo_pro: bool = False
 
 
 MODULOS: dict[str, DefModulo] = {
     "fotos": DefModulo("fotos", "fotos", ("PIL", "pillow_heif", "imagehash", "numpy")),
-    "documentos": DefModulo("documentos", "documentos", ("pypdfium2",)),
+    "documentos": DefModulo("documentos", "documentos", ("pypdfium2",), solo_pro=True),
     # La consolidación trabaja sobre documentos: usa el mismo extra.
-    "consolidacion": DefModulo("consolidacion", "documentos", ("pypdfium2",)),
+    "consolidacion": DefModulo("consolidacion", "documentos", ("pypdfium2",), solo_pro=True),
 }
 
 NO_PEDIDO = "no pedido en la configuración"
+NO_LICENCIA = "no incluido en la licencia"
 
 
 @dataclass(frozen=True)
@@ -57,6 +60,7 @@ def librerias_instaladas(librerias: Iterable[str]) -> bool:
 
 def estado_modulos(settings: Settings,
                    instalado: Callable[[Iterable[str]], bool] = librerias_instaladas,
+                   edicion: str = "local",
                    ) -> list[EstadoModulo]:
     pedidos = settings.modulos.model_dump()
     estados = []
@@ -65,11 +69,13 @@ def estado_modulos(settings: Settings,
         esta = instalado(defi.librerias)
         if not pedido:
             motivo = NO_PEDIDO
+        elif defi.solo_pro and edicion != "pro":
+            motivo = NO_LICENCIA
         elif not esta:
             motivo = f"no instalado: falta instalar cribaengine[{defi.extra}]"
         else:
             motivo = None
-        estados.append(EstadoModulo(nombre, pedido, esta, pedido and esta, motivo))
+        estados.append(EstadoModulo(nombre, pedido, esta, motivo is None, motivo))
     return estados
 
 

@@ -37,6 +37,13 @@ umbrales:
   # Días que un elemento pasa en la cuarentena antes de proponer su borrado.
   retencion_cuarentena_dias: 90
 
+# Licencia. Sin licencia, la edición es local (CribaLocal). En la fase 0 solo existe la de
+# desarrollo, que se pasa por entorno y únicamente vale con el modo desarrollo:
+#   CRIBA_MODO_DESARROLLO=1  CRIBA_LICENCIA=desarrollo-pro
+# licencia: (no la pongas aquí)
+# Modo desarrollo: solo para programar y probar el motor.
+modo_desarrollo: false
+
 # Red. El motor solo escucha en el propio equipo.
 host: 127.0.0.1
 # Puerto de la API. 0 = un puerto libre cada vez que arranca.

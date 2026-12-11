@@ -1,0 +1,55 @@
+# Configuración de CribaEngine · ejemplo
+#
+# Copia este fichero como config.yaml en la carpeta de datos del motor:
+#   Windows: %LOCALAPPDATA%\Criba\config.yaml
+#   macOS:   ~/Library/Application Support/Criba/config.yaml
+#   Linux:   ~/.local/share/Criba/config.yaml
+# o indica otra ruta con la variable CRIBA_CONFIG.
+#
+# Sin fichero, el motor usa estos mismos valores por defecto.
+# Cada opción se puede sobrescribir con una variable de entorno CRIBA_<OPCIÓN>;
+# las anidadas, con doble guion bajo: CRIBA_UMBRALES__PHASH_DISTANCIA=8.
+# Este fichero no lleva secretos: las credenciales de Google van al almacén
+# seguro del sistema (Llavero o Administrador de credenciales).
+
+# Edición que se quiere usar: personal (CribaLocal) o pro (CribaPro).
+# La edición pro necesita además una licencia válida.
+perfil: personal
+
+# Módulos pedidos. Un módulo solo se activa si además está instalado su extra
+# (pip/uv: cribaengine[fotos], cribaengine[documentos] o cribaengine[todo]).
+modulos:
+  # Fotos y vídeos: duplicados, ráfagas, borrosas, búsqueda. Extra: fotos.
+  fotos: true
+  # Documentos: texto, OCR y búsqueda en PDF y ofimática. Extra: documentos.
+  documentos: false
+  # Familias de documentos y versión consolidada. Extra: documentos.
+  consolidacion: false
+
+# Umbrales de detección. Los valores por defecto son los de Criba.
+umbrales:
+  # Distancia máxima de pHash (0-64) para considerar dos fotos casi iguales.
+  phash_distancia: 6
+  # Similitud mínima (0-1) para marcar dos elementos como casi duplicados.
+  casi_duplicado: 0.95
+  # Radio en metros para agrupar fotos por lugar (GPS).
+  radio_gps_m: 500
+  # Días que un elemento pasa en la cuarentena antes de proponer su borrado.
+  retencion_cuarentena_dias: 90
+
+# Red. El motor solo escucha en el propio equipo.
+host: 127.0.0.1
+# Puerto de la API. 0 = un puerto libre cada vez que arranca.
+port: 0
+
+# Carpetas. Si se quitan, se usan las del sistema (las de arriba).
+# data_dir: base de datos, registros y esta configuración.
+# cache_dir: copias temporales de Takeout y miniaturas.
+# data_dir: D:/Criba/datos
+# cache_dir: D:/Criba/cache
+
+# Nivel del registro: DEBUG, INFO, WARNING o ERROR.
+log_level: INFO
+
+# El token de la sesión no se configura aquí: lo genera el motor al arrancar
+# (o lo pasa quien lo lanza con CRIBA_TOKEN).

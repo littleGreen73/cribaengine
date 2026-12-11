@@ -2,23 +2,33 @@ name: Release
 # Al subir una etiqueta vX.Y.Z: comprueba que coincide con la versión del paquete, pasa los
 # tests, construye el .whl y el .tar.gz y los publica en GitHub Releases con la entrada del
 # CHANGELOG (TEC-01 ADR-C10). La app criba instala el motor desde esa etiqueta.
+# También se puede lanzar a mano (Actions → Release → Run workflow) para una etiqueta ya creada.
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      etiqueta:
+        description: Etiqueta que publicar (por ejemplo v0.0.1)
+        required: true
 permissions:
   contents: write
 jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      TAG: ${{ inputs.etiqueta || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ inputs.etiqueta || github.ref_name }}
       - uses: astral-sh/setup-uv@v6
       - name: La etiqueta coincide con la versión
         run: |
           VERSION=$(uv version --short)
-          if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
-            echo "La etiqueta $GITHUB_REF_NAME no coincide con la versión $VERSION de pyproject.toml"; exit 1
+          if [ "v$VERSION" != "$TAG" ]; then
+            echo "La etiqueta $TAG no coincide con la versión $VERSION de pyproject.toml"; exit 1
           fi
       - name: Tests
         run: |
@@ -28,7 +38,7 @@ jobs:
         run: uv build
       - name: Notas del CHANGELOG
         run: |
-          VERSION=${GITHUB_REF_NAME#v}
+          VERSION=${TAG#v}
           awk -v v="$VERSION" '/^## \[/{p = index($0, "[" v "]") > 0; next} p' CHANGELOG.md > notas.md
           if [ ! -s notas.md ]; then echo "No hay entrada para $VERSION en CHANGELOG.md"; exit 1; fi
       - name: Publicar en GitHub Releases
@@ -36,9 +46,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         # Si la release ya existe (se creó la etiqueta desde la web de GitHub), sube los ficheros a ella.
         run: |
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release edit "$GITHUB_REF_NAME" --title "CribaEngine $GITHUB_REF_NAME" --notes-file notas.md
-            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "CribaEngine $TAG" --notes-file notas.md
+            gh release upload "$TAG" dist/* --clobber
           else
-            gh release create "$GITHUB_REF_NAME" dist/* --title "CribaEngine $GITHUB_REF_NAME" --notes-file notas.md
+            gh release create "$TAG" dist/* --title "CribaEngine $TAG" --notes-file notas.md
           fi

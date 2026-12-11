@@ -8,8 +8,9 @@ from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from cribaengine import __version__
-from cribaengine.api import capacidades, errores, estado, fuentes_google, ingesta, trabajos
+from cribaengine.api import acceso, capacidades, errores, estado, fuentes_google, ingesta, trabajos
 from cribaengine.api.auth import require_token
+from cribaengine.core.acceso import Enlaces, Sesiones
 from cribaengine.core.db import Database
 from cribaengine.core.jobs import JobManager, selftest_job
 from cribaengine.core.licencia import edicion, verificar
@@ -47,7 +48,6 @@ def create_app(settings: Settings | None = None, secrets: SecretStore | None = N
     settings = settings or Settings()
     app = FastAPI(title="CribaEngine", version=__version__, lifespan=lifespan,
                   description="API local de CribaEngine. Errores: {codigo, mensaje}.",
-                  dependencies=[Depends(require_token)],
                   docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
     app.state.licencia = verificar(settings)
@@ -59,6 +59,8 @@ def create_app(settings: Settings | None = None, secrets: SecretStore | None = N
             log.warning("Módulo %s no disponible: %s", modulo.nombre, modulo.motivo)
     app.state.db = Database(settings.db_path)
     app.state.db.migrate()
+    app.state.enlaces = Enlaces()
+    app.state.sesiones = Sesiones(app.state.db)
     app.state.google = GoogleAuth(secrets or KeyringStore(), SettingsRepository(app.state.db))
 
     job_repo = JobRepository(app.state.db)
@@ -77,19 +79,23 @@ def create_app(settings: Settings | None = None, secrets: SecretStore | None = N
     app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS,
                        allow_methods=["*"], allow_headers=["*"])
     errores.registrar(app)
-    for router in (estado.router, capacidades.router, trabajos.router, ingesta.router, fuentes_google.router):
-        app.include_router(router, prefix=PREFIJO)
+    # Toda la API pide autenticación; solo el canje del enlace de un solo uso queda fuera.
+    protegida = [Depends(require_token)]
+    app.include_router(acceso.publico)
+    for router in (estado.router, capacidades.router, acceso.api, trabajos.router, ingesta.router,
+                   fuentes_google.router):
+        app.include_router(router, prefix=PREFIJO, dependencies=protegida)
     for modulo in app.state.modulos:
         # Activo: sus rutas. Pedido e instalado pero sin licencia Pro: sus rutas responden
         # «Disponible en Pro» (SPEC-002 FR-003). Cualquier otro caso: sin rutas (SPEC-001 FR-005).
         bloqueado = modulo.motivo == NO_LICENCIA and modulo.instalado
         if not (modulo.activo or bloqueado):
             continue
-        guardas = [Depends(capacidades.requiere_pro)] if MODULOS[modulo.nombre].solo_pro else []
+        guardas = protegida + ([Depends(capacidades.requiere_pro)] if MODULOS[modulo.nombre].solo_pro else [])
         for router in RUTAS_POR_MODULO.get(modulo.nombre, []):
             app.include_router(router, prefix=PREFIJO, dependencies=guardas)
 
-    @app.get(f"{PREFIJO}/openapi.json", include_in_schema=False)
+    @app.get(f"{PREFIJO}/openapi.json", include_in_schema=False, dependencies=protegida)
     def descripcion_api(request: Request) -> dict:
         """Descripción de la API, con la misma autenticación que el resto (SPEC-005 FR-006)."""
         return request.app.openapi()

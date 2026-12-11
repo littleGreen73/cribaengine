@@ -25,7 +25,7 @@ def test_mensaje_ready_oculta_token_si_viene_de_tauri():
 
 
 def test_serve_de_principio_a_fin(tmp_path):
-    env = {**os.environ, "CRIBA_TOKEN": "tok", "CRIBA_DATA_DIR": str(tmp_path)}
+    env = {**os.environ, "CRIBA_TOKEN": "tok", "CRIBA_DATA_DIR": str(tmp_path), "CRIBA_ABRIR_NAVEGADOR": "0"}
     proc = subprocess.Popen([sys.executable, "-m", "cribaengine", "serve"], env=env,
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     try:

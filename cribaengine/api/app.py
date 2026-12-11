@@ -1,14 +1,14 @@
-"""Aplicación FastAPI del backend (TEC-01 §1.5)."""
+"""Aplicación FastAPI del motor. Toda la API va bajo ``/api/v1`` y en español (SPEC-005, ADR-C05)."""
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from functools import partial
 
-from fastapi import APIRouter, Depends, FastAPI
+from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from cribaengine import __version__
-from cribaengine.api import google, health, ingest, jobs
+from cribaengine.api import errores, estado, fuentes_google, ingesta, trabajos
 from cribaengine.api.auth import require_token
 from cribaengine.core.db import Database
 from cribaengine.core.jobs import JobManager, selftest_job
@@ -31,6 +31,8 @@ ALLOWED_ORIGINS = ["tauri://localhost", "http://tauri.localhost", "http://localh
 
 # Rutas de cada módulo. Solo se registran si el módulo está activo (SPEC-001 FR-005).
 # Los módulos aún no tienen rutas propias: llegan en las fases 1 a 3.
+PREFIJO = "/api/v1"
+
 RUTAS_POR_MODULO: dict[str, list[APIRouter]] = {"fotos": [], "documentos": [], "consolidacion": []}
 
 
@@ -43,14 +45,15 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 def create_app(settings: Settings | None = None, secrets: SecretStore | None = None) -> FastAPI:
     settings = settings or Settings()
     app = FastAPI(title="CribaEngine", version=__version__, lifespan=lifespan,
+                  description="API local de CribaEngine. Errores: {codigo, mensaje}.",
                   dependencies=[Depends(require_token)],
                   docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
     app.state.modulos = estado_modulos(settings, librerias_instaladas)
     app.state.modulos_activos = activos(app.state.modulos)
-    for estado in app.state.modulos:
-        if estado.pedido and not estado.activo:
-            log.warning("Módulo %s no disponible: %s", estado.nombre, estado.motivo)
+    for modulo in app.state.modulos:
+        if modulo.pedido and not modulo.activo:
+            log.warning("Módulo %s no disponible: %s", modulo.nombre, modulo.motivo)
     app.state.db = Database(settings.db_path)
     app.state.db.migrate()
     app.state.google = GoogleAuth(secrets or KeyringStore(), SettingsRepository(app.state.db))
@@ -70,13 +73,18 @@ def create_app(settings: Settings | None = None, secrets: SecretStore | None = N
 
     app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS,
                        allow_methods=["*"], allow_headers=["*"])
-    app.include_router(health.router)
-    app.include_router(jobs.router)
-    app.include_router(ingest.router)
-    app.include_router(google.router)
+    errores.registrar(app)
+    for router in (estado.router, trabajos.router, ingesta.router, fuentes_google.router):
+        app.include_router(router, prefix=PREFIJO)
     for nombre in sorted(app.state.modulos_activos):
         for router in RUTAS_POR_MODULO.get(nombre, []):
-            app.include_router(router)
+            app.include_router(router, prefix=PREFIJO)
+
+    @app.get(f"{PREFIJO}/openapi.json", include_in_schema=False)
+    def descripcion_api(request: Request) -> dict:
+        """Descripción de la API, con la misma autenticación que el resto (SPEC-005 FR-006)."""
+        return request.app.openapi()
+
     return app
 
 

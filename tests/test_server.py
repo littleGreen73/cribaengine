@@ -31,8 +31,8 @@ def test_serve_de_principio_a_fin(tmp_path):
     try:
         ready = json.loads(proc.stdout.readline())
         assert ready["event"] == "ready" and "token" not in ready
-        url = f"http://127.0.0.1:{ready['port']}/health"
-        assert httpx.get(url, headers={"Authorization": "Bearer tok"}, timeout=10).json()["status"] == "ok"
+        url = f"http://127.0.0.1:{ready['port']}/api/v1/estado"
+        assert httpx.get(url, headers={"Authorization": "Bearer tok"}, timeout=10).json()["estado"] == "ok"
         assert httpx.get(url, timeout=10).status_code == 401
     finally:
         proc.terminate()

@@ -38,7 +38,7 @@ jobs:
         run: uv build
       - name: Notas del CHANGELOG
         run: |
-          VERSION=${GITHUB_REF_NAME#v}
+          VERSION=${TAG#v}
           awk -v v="$VERSION" '/^## \[/{p = index($0, "[" v "]") > 0; next} p' CHANGELOG.md > notas.md
           if [ ! -s notas.md ]; then echo "No hay entrada para $VERSION en CHANGELOG.md"; exit 1; fi
       - name: Publicar en GitHub Releases

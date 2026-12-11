@@ -9,7 +9,7 @@ np = pytest.importorskip("numpy")
 Image = pytest.importorskip("PIL.Image")
 ImageFilter = pytest.importorskip("PIL.ImageFilter")
 
-from cribaengine.photos import criba
+from cribaengine.photos import criba  # noqa: E402 — después de importorskip
 
 
 def _foto(path, semilla, size=(800, 600), blur=0, exif_camara=True, fmt="JPEG"):

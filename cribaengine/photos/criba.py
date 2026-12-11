@@ -1,3 +1,4 @@
+# ruff: noqa: E501  (plantilla HTML y CSS del informe en líneas largas)
 """Criba de una fototeca de Google Takeout (CribaLocal, uso personal).
 
 Lee las fotos y vídeos de uno o varios Takeout (carpetas ya descomprimidas o ZIP) y propone qué
@@ -117,7 +118,7 @@ def preparar_entrada(rutas: list[Path], trabajo: Path) -> list[tuple[Path, Path]
 
 def listar(raices: list[tuple[Path, Path]]) -> list[Ficha]:
     fichas = []
-    for etiqueta, carpeta in raices:
+    for _raiz, carpeta in raices:
         for f in sorted(carpeta.rglob("*")):
             if not f.is_file() or is_junk(f.name):
                 continue
@@ -270,7 +271,7 @@ def cribar(fichas: list[Ficha], nitidez_min: float = NITIDEZ_MIN) -> None:
     for f in validas:
         por_sha[f.sha256].append(f)
     unicas: list[Ficha] = []
-    for n, (sha, grupo) in enumerate(sorted(por_sha.items())):
+    for n, (_sha, grupo) in enumerate(sorted(por_sha.items())):
         grupo.sort(key=lambda f: (album_de(f.rel) is not None, len(f.rel), f.rel))
         buena = grupo[0]
         buena.albumes = sorted({a for f in grupo if (a := album_de(f.rel))})
@@ -353,7 +354,8 @@ def resumen(fichas: list[Ficha]) -> dict:
     for f in apartadas:
         for m in f.motivo.split(", "):
             por_motivo[m] += 1
-    gb = lambda n: round(n / 1024 ** 3, 2)
+    def gb(n: int) -> float:
+        return round(n / 1024 ** 3, 2)
     return {
         "ficheros": len(fichas),
         "fotos": sum(f.tipo == "foto" for f in fichas),
@@ -414,7 +416,7 @@ def escribir_informe(fichas: list[Ficha], salida: Path) -> None:
             for f in lista:
                 por_grupo[f.grupo].append(f)
             limite = 300 if motivo == "duplicado exacto" else None
-            for g, miembros in list(por_grupo.items())[:limite]:
+            for miembros in list(por_grupo.values())[:limite]:
                 buena = por_rel[miembros[0].conservada]
                 partes.append('<div class="grupo">' + tarjeta(buena, False)
                               + "".join(tarjeta(f, True) for f in miembros) + "</div>")

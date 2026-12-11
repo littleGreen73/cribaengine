@@ -2,13 +2,17 @@
 
 Motor **local-first** de la familia **Criba**: un paquete Python con una API local que indexa, busca, detecta duplicados, gestiona la cuarentena y habla con las fuentes (Google Drive, Takeout, Apple Fotos, carpetas). La app (una PWA con las ediciones CribaLocal y CribaPro) vive en el repo [`criba`](https://github.com/littleGreen73/criba) y depende de este paquete en una versión fija.
 
-> **Estado:** pre-0.1. El código viene del backend de PhotonLocal (tareas T-101…T-107), que pasó a ser CribaLocal el 29/10/2026. La fase 0 de Criba (`GET /capacidades`, API `/api/v1` en español, proceso de indexado aparte, extras `fotos` y `documentos`, CI y `v0.0.1`) está pendiente.
+> **Estado:** `v0.0.1`, fase 0 de Criba cerrada el 11/12/2026: configuración en `config.yaml`, extras `fotos` y `documentos`, API `/api/v1` en español, `GET /capacidades`, comando `criba`, acceso de la PWA con enlace de un solo uso y CI en Ubuntu, macOS y Windows. El código de partida viene del backend de PhotonLocal (T-101…T-107).
+
+Guías: [instalar y arrancar](docs/instalar.md) · [el comando `criba`](docs/comando-criba.md) · [configuración](docs/configuracion.md) · [cambios](CHANGELOG.md). También en la [web de documentación](https://littlegreen73.github.io/cribaengine/).
 
 ## Qué hay ya
 
 | Módulo | Qué hace |
 | :--- | :--- |
-| `cribaengine/api/` | API local en `/api/v1`, en español y con errores `{codigo, mensaje}`: `/estado`, `/trabajos` (avance en directo por SSE), `/ingesta` y `/fuentes/google`. Token por sesión en todas las rutas; la descripción está en `/api/v1/openapi.json` |
+| `cribaengine/api/` | API local en `/api/v1`, en español y con errores `{codigo, mensaje}`: `/estado`, `/capacidades`, `/trabajos` (avance en directo por SSE), `/ingesta` y `/fuentes/google`. Token por sesión en todas las rutas; la descripción está en `/api/v1/openapi.json`. Sirve también la PWA en la raíz |
+| `cribaengine/photos/` | `criba cribar`: duplicados, casi iguales, ráfagas, borrosas, capturas y WhatsApp de un Takeout, con informe HTML |
+| `cribaengine/cli.py` | El comando `criba` (`serve`, `abrir`, `estado`, `indexar`, `cribar`, `google …`) |
 | `cribaengine/core/` | Ajustes (`CRIBA_*`), logs, SQLite con migraciones, modelos, repositorios, trabajos en segundo plano y almacén de secretos (`keyring`) |
 | `cribaengine/sources/` | Takeout (ZIP o carpeta, con las fechas de los `.json`), Google Drive sin descargas (MD5, paginación, reintentos) y OAuth de Google |
 
@@ -17,10 +21,10 @@ Motor **local-first** de la familia **Criba**: un paquete Python con una API loc
 Requisito: [uv](https://docs.astral.sh/uv/). Instala por su cuenta el Python 3.11 del proyecto.
 
 ```bash
-uv sync                              # .venv con Python 3.11 y las dependencias
-uv run pytest                        # tests
-uv run python -m cribaengine serve   # servidor local en 127.0.0.1, puerto libre
-uv run python -m cribaengine google status
+uv sync --all-extras    # .venv con Python 3.11 y todas las dependencias
+uv run pytest           # tests
+uv run criba serve      # motor en 127.0.0.1, puerto libre, y abre la app
+uv run criba estado
 ```
 
 `serve` escribe en stdout una línea JSON con el puerto (y el token, si no se pasó por entorno). Todas las rutas piden ese token: cabecera `Authorization: Bearer <token>`, o `?token=` para SSE.

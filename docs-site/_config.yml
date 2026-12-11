@@ -10,6 +10,10 @@ repository: littleGreen73/cribaengine
 tema: rumbo-norte
 nav:
   - { url: /, titulo: Inicio }
+  - { url: /docs/instalar.html, titulo: Instalar }
+  - { url: /docs/comando-criba.html, titulo: Comando }
+  - { url: /docs/configuracion.html, titulo: Configuración }
+  - { url: /CHANGELOG.html, titulo: Cambios }
   - { url: /README.html, titulo: README }
   - { url: "https://littlegreen73.github.io/criba/", titulo: App Criba }
 markdown: kramdown

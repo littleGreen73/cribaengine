@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 // Guías publicadas. Una guía nueva solo aparece en la web si se añade aquí.
-export const GUIDES = ['README.md'];
+export const GUIDES = ['README.md', 'docs/instalar.md', 'docs/comando-criba.md', 'docs/configuracion.md', 'CHANGELOG.md'];
 
 // Temas disponibles: assets/tema-<nombre>.css. El de por defecto se elige en _config.yml.
 export const TEMAS = ['rumbo-norte', 'factory'];
@@ -51,6 +51,7 @@ export function build(out = path.join(ROOT, '_site-src'), root = ROOT) {
   fs.rmSync(out, { recursive: true, force: true });
   copyDir(path.join(root, 'docs-site'), out);
   for (const guide of GUIDES) {
+    fs.mkdirSync(path.dirname(path.join(out, guide)), { recursive: true });
     fs.writeFileSync(path.join(out, guide), wrapGuide(fs.readFileSync(path.join(root, guide), 'utf8'), guide));
   }
   return out;

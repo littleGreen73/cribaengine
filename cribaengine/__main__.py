@@ -23,7 +23,7 @@ def _google_auth():
     from cribaengine.core.settings import Settings
     from cribaengine.sources.google_auth import GoogleAuth
 
-    db = Database(Settings().db_path)
+    db = Database(Settings.cargar().db_path)
     db.migrate()
     return GoogleAuth(KeyringStore(), SettingsRepository(db))
 
@@ -60,8 +60,14 @@ def main() -> int:
         return 0
 
     if args.command == "serve":
+        from cribaengine.core.settings import ConfigError, Settings
         from cribaengine.server import serve
-        serve()
+        try:
+            settings = Settings.cargar()
+        except ConfigError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 2
+        serve(settings)
         return 0
 
     from cribaengine.sources.google_auth import NotConnected

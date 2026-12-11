@@ -329,6 +329,7 @@ dependencies = [
     { name = "google-auth-oauthlib" },
     { name = "keyring" },
     { name = "pydantic-settings" },
+    { name = "pyyaml" },
     { name = "requests" },
     { name = "uvicorn", extra = ["standard"] },
 ]
@@ -359,6 +360,7 @@ requires-dist = [
     { name = "pillow", marker = "extra == 'fotos'", specifier = ">=13.0.0" },
     { name = "pillow-heif", marker = "extra == 'fotos'", specifier = ">=1.9.0" },
     { name = "pydantic-settings", specifier = ">=2.16.1" },
+    { name = "pyyaml", specifier = ">=6.0" },
     { name = "requests", specifier = ">=2.34.2" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.54.0" },
 ]

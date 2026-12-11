@@ -57,8 +57,8 @@ def media(tmp_path) -> MediaRepository:
     db = Database(tmp_path / "criba.db")
     db.migrate()
     with db.connect() as conn:  # items.job_id tiene clave foránea a trabajos
-        conn.execute("INSERT INTO trabajos (id, type, status, created_at) VALUES (?, 'ingest_takeout', 'RUNNING', 'now')",
-                     (JOB_ID,))
+        conn.execute("INSERT INTO trabajos (id, type, status, created_at) "
+                     "VALUES (?, 'ingest_takeout', 'RUNNING', 'now')", (JOB_ID,))
     return MediaRepository(db)
 
 

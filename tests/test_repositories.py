@@ -1,11 +1,11 @@
 """T-102 · Hecho cuando: tests de creación y consulta de ``media_item`` y grupos."""
+import sqlite3
+
 import pytest
 
 from cribaengine.core.db import Database
-from cribaengine.core.models import (GroupCategory, ItemState, JobStatus, Kind, MediaItem, Scope,
-                                     Source)
-from cribaengine.core.repositories import (GroupRepository, JobRepository, MediaRepository,
-                                           SettingsRepository)
+from cribaengine.core.models import GroupCategory, ItemState, JobStatus, Kind, MediaItem, Scope, Source
+from cribaengine.core.repositories import GroupRepository, JobRepository, MediaRepository, SettingsRepository
 
 
 @pytest.fixture
@@ -115,7 +115,7 @@ def test_recomendado_debe_ser_del_grupo(db, media):
 
 def test_grupo_con_elemento_inexistente_falla_entero(db):
     groups = GroupRepository(db)
-    with pytest.raises(Exception):
+    with pytest.raises(sqlite3.IntegrityError):
         groups.create(GroupCategory.EXACT_DUPLICATE, Scope.MIGRATION, ["no-existe"])
     assert groups.list(Scope.MIGRATION) == []
 

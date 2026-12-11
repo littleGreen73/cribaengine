@@ -46,3 +46,15 @@ dev = [
     "pytest>=9.1.1",
     "ruff>=0.14.0",
 ]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["docs-site"]
+
+[tool.ruff.lint]
+# Errores de verdad, imports ordenados y modernizaciones. Ampliar con una DEC si hace falta.
+select = ["E", "F", "W", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

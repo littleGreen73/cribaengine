@@ -8,8 +8,18 @@ from collections.abc import Iterable
 from typing import Any
 
 from cribaengine.core.db import Database
-from cribaengine.core.models import (DuplicateGroup, GroupCategory, ItemState, Job, JobStatus, Kind,
-                                     MediaItem, Scope, Source, now_iso)
+from cribaengine.core.models import (
+    DuplicateGroup,
+    GroupCategory,
+    ItemState,
+    Job,
+    JobStatus,
+    Kind,
+    MediaItem,
+    Scope,
+    Source,
+    now_iso,
+)
 
 MEDIA_COLUMNS = list(MediaItem.model_fields)
 # Columnas que una nueva ingesta del mismo fichero puede actualizar (no toca id, estado ni fecha de alta).

@@ -27,7 +27,7 @@ class JobCancelled(Exception):
 
 
 class JobContext:
-    def __init__(self, manager: "JobManager", job_id: str):
+    def __init__(self, manager: JobManager, job_id: str):
         self._manager = manager
         self.job_id = job_id
 

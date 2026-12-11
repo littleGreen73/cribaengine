@@ -8,9 +8,15 @@ import pytest
 
 from cribaengine.core.models import Source
 from cribaengine.sources import takeout
-from cribaengine.sources.takeout_metadata import (DateSource, date_from_filename, find_sidecar,
-                                                  parse_sidecar, resolve_taken_at, split_counter,
-                                                  strip_edited)
+from cribaengine.sources.takeout_metadata import (
+    DateSource,
+    date_from_filename,
+    find_sidecar,
+    parse_sidecar,
+    resolve_taken_at,
+    split_counter,
+    strip_edited,
+)
 from tests.test_takeout import FakeCtx, media  # noqa: F401  (fixture)
 
 TS_2019 = 1561374000  # 2019-06-24 11:00:00 UTC
@@ -103,7 +109,8 @@ def test_gps_a_cero_se_ignora(tmp_path):
     assert parse_sidecar(path).latitude is None
 
 
-@pytest.mark.parametrize("content", [b"no es json", b"[]", json.dumps({"photoTakenTime": {"timestamp": "abc"}}).encode()])
+@pytest.mark.parametrize("content", [b"no es json", b"[]",
+                                     json.dumps({"photoTakenTime": {"timestamp": "abc"}}).encode()])
 def test_json_roto_no_rompe(tmp_path, content):
     path = tmp_path / "a.json"
     path.write_bytes(content)

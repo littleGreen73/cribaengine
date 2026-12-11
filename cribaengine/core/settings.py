@@ -93,6 +93,7 @@ class Settings(BaseSettings):
     licencia: str | None = Field(None, repr=False)  # en la fase 0, solo la de desarrollo (SPEC-002)
     modo_desarrollo: bool = False
     abrir_navegador: bool = True  # al arrancar, abre la PWA con un enlace de un solo uso
+    pwa_dir: Path | None = None   # carpeta de la PWA; por defecto, la hermana ../criba/pwa
 
     host: str = "127.0.0.1"
     port: int = Field(0, ge=0, le=65535)  # 0 = puerto libre elegido al arrancar

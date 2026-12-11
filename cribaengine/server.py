@@ -10,6 +10,7 @@ ya lo conoce y no se repite.
 """
 import json
 import os
+import signal
 import socket
 import sys
 import webbrowser
@@ -37,6 +38,10 @@ def ready_message(settings: Settings, port: int, token_from_env: bool) -> str:
     return json.dumps(msg)
 
 
+def _salir(signum, frame):  # noqa: ARG001
+    raise SystemExit(0)
+
+
 def serve(settings: Settings | None = None) -> None:
     token_from_env = "CRIBA_TOKEN" in os.environ
     settings = settings or Settings.cargar()
@@ -60,6 +65,10 @@ def serve(settings: Settings | None = None) -> None:
         print(f"Abre Criba con este enlace (vale una vez, 5 minutos): {enlace}", file=sys.stderr, flush=True)
 
     config = uvicorn.Config(app, log_config=None, log_level=settings.log_level.lower())
+    # uvicorn captura SIGTERM, cierra y luego lo vuelve a lanzar con el manejador previo. Con el de
+    # serie (POSIX) el proceso muere sin pasar por el finally y motor.json se queda. Con este, el
+    # reenvío se convierte en SystemExit y la limpieza sí se ejecuta.
+    signal.signal(signal.SIGTERM, _salir)
     try:
         uvicorn.Server(config).run(sockets=[sock])
     finally:

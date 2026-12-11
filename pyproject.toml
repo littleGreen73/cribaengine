@@ -15,11 +15,25 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Extras de instalación por módulo (SPEC-001 FR-009). Un módulo pedido sin su extra queda
+# como «no instalado» y el motor arranca igual.
 fotos = [
     "imagehash>=4.3.2",
     "numpy>=2.4.6",
     "pillow>=13.0.0",
     "pillow-heif>=1.9.0",
+]
+# Fase 3 añadirá Docling (extracción y OCR); en la fase 0 basta con detectar el extra.
+documentos = [
+    "pypdfium2>=4.30.0",
+]
+todo = [
+    "cribaengine[fotos,documentos]",
+]
+dev = [
+    "httpx>=0.28.1",
+    "pytest>=9.1.1",
+    "ruff>=0.14.0",
 ]
 
 [build-system]
@@ -30,4 +44,5 @@ build-backend = "hatchling.build"
 dev = [
     "httpx>=0.28.1",
     "pytest>=9.1.1",
+    "ruff>=0.14.0",
 ]

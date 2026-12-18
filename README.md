@@ -10,7 +10,7 @@ Guías: [instalar y arrancar](docs/instalar.md) · [el comando `criba`](docs/com
 
 | Módulo | Qué hace |
 | :--- | :--- |
-| `cribaengine/api/` | API local en `/api/v1`, en español y con errores `{codigo, mensaje}`: `/estado`, `/capacidades`, `/trabajos` (avance en directo por SSE), `/ingesta` y `/fuentes/google`. Token por sesión en todas las rutas; la descripción está en `/api/v1/openapi.json`. Sirve también la PWA en la raíz |
+| `cribaengine/api/` | API local en `/api/v1`, en español y con errores `{codigo, mensaje}`: `/estado`, `/capacidades`, `/trabajos` (avance en directo por SSE), `/ingesta`, `/criba-local` (análisis de fotos local) y `/fuentes/google`. Token por sesión en todas las rutas; la descripción está en `/api/v1/openapi.json`. Sirve también la PWA en la raíz |
 | `cribaengine/photos/` | `criba cribar`: duplicados, casi iguales, ráfagas, borrosas, capturas y WhatsApp de un Takeout, con informe HTML |
 | `cribaengine/cli.py` | El comando `criba` (`serve`, `abrir`, `estado`, `indexar`, `cribar`, `google …`) |
 | `cribaengine/core/` | Ajustes (`CRIBA_*`), logs, SQLite con migraciones, modelos, repositorios, trabajos en segundo plano y almacén de secretos (`keyring`) |
@@ -28,6 +28,15 @@ uv run criba estado
 ```
 
 `serve` escribe en stdout una línea JSON con el puerto (y el token, si no se pasó por entorno). Todas las rutas piden ese token: cabecera `Authorization: Bearer <token>`, o `?token=` para SSE.
+
+### Contrato CribaLocal
+
+Con el módulo `fotos` instalado y activo, la PWA puede lanzar un análisis local:
+
+* `POST /api/v1/criba-local/analisis` con `{"rutas":["<carpeta>","<takeout.zip>"]}` devuelve `202` y el trabajo estándar `{id,tipo,estado,avance,...}`. Solo acepta carpetas existentes o ZIP legibles, no permite elegir una carpeta de salida y no devuelve las rutas de origen en `parametros`.
+* Consulta avance con `GET /api/v1/trabajos/{id}` o `GET /api/v1/trabajos/{id}/eventos`; este último emite SSE `trabajo.avance` y `trabajo.terminado`. Para EventSource se puede autenticar mediante cookie de sesión o `?token=`.
+* Al terminar, `GET /api/v1/criba-local/{id}/resultados` devuelve `{trabajo_id,resumen,archivos}`. `archivos` enlaza `informe.html`, `criba.csv` y `resumen.json`; sus rutas son de solo lectura y las miniaturas del informe se sirven desde `.../archivos/miniaturas/{nombre}`.
+* Los archivos solo se descargan para un trabajo CribaLocal terminado, por su ID y mediante nombres permitidos. Se guardan en `<CRIBA_DATA_DIR>/criba-local/{id}`. Todas las rutas requieren el token Bearer o la cookie local de sesión. El análisis no mueve ni borra originales.
 
 | Variable | Uso | Por defecto |
 | :--- | :--- | :--- |

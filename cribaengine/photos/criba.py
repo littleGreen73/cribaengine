@@ -26,6 +26,7 @@ import os
 import re
 import zipfile
 from collections import defaultdict
+from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
@@ -477,13 +478,20 @@ def _clave_cache(f: Ficha) -> str:
 
 
 def ejecutar(rutas: list[Path], salida: Path, *, procesos: int | None = None,
-             nitidez_min: float = NITIDEZ_MIN, avisar=print) -> dict:
+             nitidez_min: float = NITIDEZ_MIN, avisar=print,
+             progreso: Callable[[float, str], None] | None = None) -> dict:
     """Criba completa. Reanudable: lo ya analizado se guarda en ``salida/cache.jsonl``."""
+    def reportar(valor: float, mensaje: str) -> None:
+        if progreso:
+            progreso(valor, mensaje)
+
     salida.mkdir(parents=True, exist_ok=True)
+    reportar(0.01, "Preparando el Takeout…")
     avisar("Preparando el Takeout…")
     raices = preparar_entrada(rutas, salida / "extraido")
     fichas = listar(raices)
     avisar(f"{len(fichas)} fotos y vídeos encontrados.")
+    reportar(0.05, f"{len(fichas)} fotos y vídeos encontrados.")
 
     cache_path = salida / "cache.jsonl"
     cache: dict[str, dict] = {}
@@ -511,12 +519,17 @@ def ejecutar(rutas: list[Path], salida: Path, *, procesos: int | None = None,
             if n % 500 == 0 or n == len(pendientes):
                 cache_f.flush()
                 avisar(f"Analizados {n} de {len(pendientes)}")
+                reportar(0.05 + 0.8 * n / max(len(pendientes), 1),
+                         f"Analizando fotos y vídeos: {n} de {len(pendientes)}")
 
     fichas = sorted(hechas, key=lambda f: f.rel)
+    reportar(0.85, "Agrupando resultados…")
     cribar(fichas, nitidez_min)
     escribir_csv(fichas, salida / "criba.csv")
     datos = resumen(fichas)
     (salida / "resumen.json").write_text(json.dumps(datos, ensure_ascii=False, indent=2), encoding="utf-8")
+    reportar(0.9, "Generando el informe con miniaturas…")
     avisar("Generando el informe con miniaturas…")
     escribir_informe(fichas, salida)
+    reportar(0.98, "Análisis terminado.")
     return datos

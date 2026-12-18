@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from cribaengine import __version__
-from cribaengine.api import acceso, capacidades, errores, estado, fuentes_google, ingesta, pwa, trabajos
+from cribaengine.api import acceso, capacidades, criba_local, errores, estado, fuentes_google, ingesta, pwa, trabajos
 from cribaengine.api.auth import require_token
 from cribaengine.core.acceso import Enlaces, Sesiones
 from cribaengine.core.db import Database
@@ -35,7 +35,9 @@ ALLOWED_ORIGINS = ["tauri://localhost", "http://tauri.localhost", "http://localh
 # Los módulos aún no tienen rutas propias: llegan en las fases 1 a 3.
 PREFIJO = "/api/v1"
 
-RUTAS_POR_MODULO: dict[str, list[APIRouter]] = {"fotos": [], "documentos": [], "consolidacion": []}
+RUTAS_POR_MODULO: dict[str, list[APIRouter]] = {
+    "fotos": [criba_local.router], "documentos": [], "consolidacion": [],
+}
 
 
 @asynccontextmanager
@@ -71,6 +73,7 @@ def create_app(settings: Settings | None = None, secrets: SecretStore | None = N
     app.state.jobs.register("selftest", selftest_job)
     app.state.jobs.register("ingest_takeout", partial(takeout.ingest, media=MediaRepository(app.state.db),
                                                       staging_root=settings.cache_dir / "staging"))
+    app.state.jobs.register("criba_local", partial(criba_local.ejecutar_analisis, data_dir=settings.data_dir))
     app.state.jobs.register("google_connect", partial(_google_connect, google=app.state.google))
     app.state.drive_client = lambda: DriveClient(app.state.google.session())
     app.state.jobs.register("ingest_drive", partial(drive.ingest, media=MediaRepository(app.state.db),
